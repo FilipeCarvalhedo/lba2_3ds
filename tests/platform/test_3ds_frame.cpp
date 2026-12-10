@@ -73,6 +73,67 @@ static void test_rejects_insufficient_pitches(void) {
     ASSERT_TRUE(!ThreeDS_ConvertFrame(&frame, argb, sizeof(argb), output, 6, 2, 2));
 }
 
+static void test_scaling_matches_reference(void) {
+    const uint32_t source_sizes[] = {1, 2, 5, 11, 23};
+    const uint32_t output_sizes[] = {1, 3, 7, 16, 25};
+    uint8_t indices[25 * 23];
+    uint8_t palette[256 * 3];
+    uint32_t argb[23 * 23];
+    uint8_t output[(25 * 3 + 5) * 25];
+    uint8_t expected[sizeof(output)];
+    for (unsigned index = 0; index < sizeof(palette); ++index)
+        palette[index] = (uint8_t)(index * 37 + 11);
+    for (unsigned index = 0; index < sizeof(indices); ++index)
+        indices[index] = (uint8_t)(index * 17 + 3);
+
+    for (unsigned sw = 0; sw < 5; ++sw) {
+        for (unsigned sh = 0; sh < 5; ++sh) {
+            for (unsigned dw = 0; dw < 5; ++dw) {
+                for (unsigned dh = 0; dh < 5; ++dh) {
+                    const uint32_t width = source_sizes[sw], height = source_sizes[sh];
+                    const uint32_t out_width = output_sizes[dw], out_height = output_sizes[dh];
+                    const uint32_t pitch = out_width * 3 + 5;
+                    uint32_t view_width, view_height;
+                    if ((uint64_t)out_width * height > (uint64_t)out_height * width) {
+                        view_height = out_height;
+                        view_width = (uint32_t)((uint64_t)view_height * width / height);
+                    } else {
+                        view_width = out_width;
+                        view_height = (uint32_t)((uint64_t)view_width * height / width);
+                    }
+                    const PlatformFrame frame = {indices, width, height, width + 2, palette, NULL};
+                    memset(output, 0xA5, sizeof(output));
+                    memset(expected, 0xA5, sizeof(expected));
+                    if (!view_width || !view_height) {
+                        ASSERT_TRUE(!ThreeDS_ConvertFrame(&frame, argb, width * sizeof(uint32_t),
+                                                         output, pitch, out_width, out_height));
+                        continue;
+                    }
+                    const uint32_t view_x = (out_width - view_width) / 2;
+                    const uint32_t view_y = (out_height - view_height) / 2;
+                    for (uint32_t y = 0; y < out_height; ++y) {
+                        memset(expected + y * pitch, 0, out_width * 3);
+                        if (y < view_y || y >= view_y + view_height)
+                            continue;
+                        const uint32_t source_y = (uint32_t)((uint64_t)(y - view_y) * height / view_height);
+                        for (uint32_t x = 0; x < view_width; ++x) {
+                            const uint32_t source_x = (uint32_t)((uint64_t)x * width / view_width);
+                            const uint8_t *rgb = palette + indices[source_y * (width + 2) + source_x] * 3;
+                            uint8_t *pixel = expected + y * pitch + (view_x + x) * 3;
+                            pixel[0] = rgb[2];
+                            pixel[1] = rgb[1];
+                            pixel[2] = rgb[0];
+                        }
+                    }
+                    ASSERT_TRUE(ThreeDS_ConvertFrame(&frame, argb, width * sizeof(uint32_t),
+                                                    output, pitch, out_width, out_height));
+                    ASSERT_MEM_EQ(expected, output, sizeof(output));
+                }
+            }
+        }
+    }
+}
+
 static void test_landscape_pixels_map_to_portrait_framebuffer(void) {
     uint8_t landscape[400 * 240 * 3];
     uint8_t portrait[240 * 400 * 3];
@@ -102,6 +163,7 @@ int main(void) {
     RUN_TEST(test_letterbox_and_channel_order);
     RUN_TEST(test_overlay_is_applied_before_scaling);
     RUN_TEST(test_rejects_insufficient_pitches);
+    RUN_TEST(test_scaling_matches_reference);
     RUN_TEST(test_landscape_pixels_map_to_portrait_framebuffer);
     TEST_SUMMARY();
     return test_failures != 0;

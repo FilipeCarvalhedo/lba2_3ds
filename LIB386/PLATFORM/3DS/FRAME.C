@@ -43,6 +43,8 @@ bool ThreeDS_ConvertFrame(const PlatformFrame *frame, uint32_t *argb, uint32_t a
         return false;
     view_x = (output_width - view_width) / 2;
     view_y = (output_height - view_height) / 2;
+    const uint32_t source_step = frame->width / view_width;
+    const uint32_t source_remainder = frame->width % view_width;
 
     for (uint32_t y = 0; y < output_height; ++y) {
         uint8_t *destination = bgr + (size_t)y * bgr_pitch;
@@ -51,13 +53,20 @@ bool ThreeDS_ConvertFrame(const PlatformFrame *frame, uint32_t *argb, uint32_t a
             continue;
         const uint32_t source_y = (uint32_t)((uint64_t)(y - view_y) * frame->height / view_height);
         const uint32_t *source = (const uint32_t *)((const uint8_t *)argb + (size_t)source_y * argb_pitch);
+        uint32_t source_x = 0;
+        uint32_t remainder = 0;
         for (uint32_t x = 0; x < view_width; ++x) {
-            const uint32_t source_x = (uint32_t)((uint64_t)x * frame->width / view_width);
             const uint32_t pixel = source[source_x];
             uint8_t *out = destination + (size_t)(view_x + x) * 3;
             out[0] = (uint8_t)pixel;
             out[1] = (uint8_t)(pixel >> 8);
             out[2] = (uint8_t)(pixel >> 16);
+            source_x += source_step;
+            remainder += source_remainder;
+            if (remainder >= view_width) {
+                remainder -= view_width;
+                ++source_x;
+            }
         }
     }
     return true;

@@ -64,6 +64,8 @@ As duas builds registram medias a cada 300 apresentacoes em `SD:/3ds/lba2cc/user
 
 No teste inicial em um New 3DS, o jogador relatou melhora perceptivel com `fast`. Em 800x480, as janelas registradas mostraram media de conversao de aproximadamente 107 ms no modo padrao e 34 ms no rapido. As sessoes nao sao uma repeticao automatizada da mesma cena; estes numeros identificam um custo relevante, mas nao representam um ganho garantido de FPS.
 
+A escala horizontal usa um avanco inteiro exato em vez de uma divisao de 64 bits por pixel. No teste posterior com o modo rapido, a media de conversao caiu de cerca de 34 ms para 10 ms em 800x480. Os testes comparam os pixels com a formula anterior, incluindo proporcoes e bordas diferentes.
+
 ## Projeto original
 
 # Little Big Adventure 2 Classic Community
