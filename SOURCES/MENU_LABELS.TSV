@@ -1,0 +1,143 @@
+# The menu's own texts, the ones the 1997 TEXT.HQR cannot supply, in the six languages.
+# One row per text: its id, then English, French, German, Spanish, Italian, Portuguese,
+# separated by tabs, in UTF-8. Lines starting with # and empty lines are skipped.
+#
+# cmake/gen_menu_text.cmake turns this file into MENU_LABELS.H (an enum of the ids) and
+# MENU_LABELS.CPP (the table) in the build folder, when CMake configures. It refuses a row
+# without seven columns, an id twice, an empty text, and a language whose printf markers
+# differ from the English ones. tests/menu_labels checks the table it makes.
+#
+# To add a text: add a row anywhere, with all six languages, and use its id. The order of
+# the rows is the order of the ids; nothing else depends on it.
+MENU_LABEL_CHOOSE_LANGUAGE	Choose language	Choix de la langue	Sprachauswahl	Elegir idioma	Scegli lingua	Escolha do idioma
+MENU_LABEL_ADVANCED_OPTIONS	Advanced options	Options avancées	Erweiterte Optionen	Opciones avanzadas	Opzioni avanzate	Opções avançadas
+MENU_LABEL_TEXT_LANGUAGE	Texts: %s	Textes : %s	Texte: %s	Textos: %s	Testi: %s	Texto: %s
+MENU_LABEL_VOICE_LANGUAGE	Voices: %s	Voix : %s	Stimmen: %s	Voces: %s	Voci: %s	Voz: %s
+MENU_LABEL_DISPLAY_WINDOWED	Windowed	Fenêtré	Fenster	Ventana	Finestra	Janela
+MENU_LABEL_DISPLAY_FULLSCREEN	Fullscreen	Plein écran	Vollbild	Pantalla completa	Schermo intero	Tela cheia
+MENU_LABEL_CAMERA	Camera	Caméra	Kamera	Cámara	Telecamera	Câmera
+MENU_LABEL_OUTDOORS_AUTO	Outdoors: Auto	Extérieurs : Auto	Außen: Auto	Exteriores: Auto	Esterni: Auto	Exteriores: Auto
+MENU_LABEL_OUTDOORS_CLASSIC	Outdoors: Classic	Extérieurs : Classique	Außen: Klassisch	Exteriores: Clásica	Esterni: Classica	Exteriores: Clássica
+MENU_LABEL_INDOORS_FOLLOW	Indoors: Follow	Intérieurs : Suivi	Innen: Folgen	Interiores: Seguir	Interni: Segui	Interiores: Seguir
+MENU_LABEL_INDOORS_CLASSIC	Indoors: Classic	Intérieurs : Classique	Innen: Klassisch	Interiores: Clásica	Interni: Classica	Interiores: Clássica
+MENU_LABEL_CONTROLLER	Controls	Contrôles	Steuerung	Controles	Controlli	Controles
+MENU_LABEL_GAME_CONTROLLER	Configure gamepad	Configuration manette	Gamepad konfigurieren	Configurar mando	Configura gamepad	Configurar gamepad
+MENU_LABEL_GAME_SAVED	Game saved	Partie sauvegardée	Spiel gespeichert	Partida guardada	Partita salvata	Jogo salvo
+MENU_LABEL_BUG_SAVED	Bug saved	Bug sauvegardé	Fehler gespeichert	Error guardado	Bug salvato	Erro salvo
+MENU_LABEL_SAVE_FAILED	Save failed	Échec de la sauvegarde	Speichern fehlgeschlagen	Error al guardar	Salvataggio non riuscito	Falha ao salvar
+MENU_LABEL_RES_TITLE	Resolution changed	Résolution modifiée	Auflösung geändert	Resolución cambiada	Risoluzione modificata	Resolução alterada
+MENU_LABEL_RES_NOW_AT	Now running at %ux%u.	Affichage en %ux%u.	Läuft jetzt mit %ux%u.	Funcionando a %ux%u.	In esecuzione a %ux%u.	Em execução a %ux%u.
+MENU_LABEL_RES_KEEP_Q	Keep this resolution?	Conserver cette résolution ?	Diese Auflösung beibehalten?	¿Mantener esta resolución?	Mantenere questa risoluzione?	Manter esta resolução?
+MENU_LABEL_RES_BTN_KEEP	Keep	Conserver	Beibehalten	Mantener	Mantieni	Manter
+MENU_LABEL_RES_BTN_REVERT_FMT	Revert (%d)	Annuler (%d)	Zurück (%d)	Revertir (%d)	Annulla (%d)	Reverter (%d)
+MENU_LABEL_DISPLAY	Display	Affichage	Anzeige	Pantalla	Schermo	Tela
+MENU_LABEL_RESOLUTION	Resolution: %s	Résolution : %s	Auflösung: %s	Resolución: %s	Risoluzione: %s	Resolução: %s
+MENU_LABEL_VSYNC_ON	Vsync ON	Vsync ON	Vsync ON	Vsync ON	Vsync ON	Vsync ON
+MENU_LABEL_VSYNC_OFF	Vsync OFF	Vsync OFF	Vsync OFF	Vsync OFF	Vsync OFF	Vsync OFF
+MENU_LABEL_MOVIE_ORIGINAL	Movies at original size	Vidéos en taille d'origine	Videos in Originalgröße	Vídeos en tamaño original	Video in dimensione originale	Vídeos em tamanho original
+MENU_LABEL_MOVIE_FIT	Movies fit to screen	Vidéos ajustées à l'écran	Videos an Bildschirm angepasst	Vídeos ajustados a pantalla	Video adattati allo schermo	Vídeos ajustados à tela
+MENU_LABEL_KEYCFG_FOOTER	<%s> Exit   <%s> Select   <%s> Clear	<%s> Quitter   <%s> Touche   <%s> Effacer	<%s> Ende   <%s> Taste   <%s> Leeren	<%s> Salir   <%s> Tecla   <%s> Borrar	<%s> Esci   <%s> Tasto   <%s> Cancella	<%s> Sair   <%s> Tecla   <%s> Apagar
+MENU_LABEL_TEXFILTER_OFF	Texture filter: Off	Filtrage textures : non	Texturfilter: aus	Filtro de texturas: no	Filtro texture: no	Filtro de texturas: não
+MENU_LABEL_TEXFILTER_HORIZONTAL	Texture filter: Horizontal	Filtrage textures : horizontal	Texturfilter: horizontal	Filtro de texturas: horizontal	Filtro texture: orizzontale	Filtro de texturas: horizontal
+MENU_LABEL_TEXFILTER_BILINEAR	Texture filter: Bilinear	Filtrage textures : bilinéaire	Texturfilter: bilinear	Filtro de texturas: bilineal	Filtro texture: bilineare	Filtro de texturas: bilinear
+MENU_LABEL_DITHER_OFF	Dithered shading: Off	Tramage : non	Dithering: aus	Tramado: no	Dithering: no	Pontilhado: não
+MENU_LABEL_DITHER_ON	Dithered shading: On	Tramage : oui	Dithering: an	Tramado: sí	Dithering: sì	Pontilhado: sim
+MENU_LABEL_PRESENT_NEAREST	Scaling: Nearest	Mise à l'échelle : brute	Skalierung: direkt	Escalado: directo	Ridimensionamento: diretto	Escala: direta
+MENU_LABEL_PRESENT_LINEAR	Scaling: Linear	Mise à l'échelle : linéaire	Skalierung: linear	Escalado: lineal	Ridimensionamento: lineare	Escala: linear
+MENU_LABEL_PRESENT_PIXELART	Scaling: Pixel art	Mise à l'échelle : pixel art	Skalierung: Pixel-Art	Escalado: pixel art	Ridimensionamento: pixel art	Escala: pixel art
+
+# The new menu's own (SOURCES/OPTIONS), carried from the menu prototype with its stand-in
+# translations, not yet reviewed by native speakers. M1 shows More options and its legend;
+# the rest are named by the loop's questions and pages that come later.
+MENU_LABEL_ADJUST	Adjust	Régler	Regeln	Ajustar	Regola	Ajustar
+MENU_LABEL_ANSWER	Answer	Répondre	Antworten	Responder	Rispondi	Responder
+MENU_LABEL_CANCEL	Cancel	Annuler	Abbrechen	Cancelar	Annulla	Cancelar
+MENU_LABEL_CHANGE	Change	Changer	Ändern	Cambiar	Cambia	Mudar
+MENU_LABEL_CHANGED	Changed	Modifié	Geändert	Cambiado	Modificato	Alterado
+MENU_LABEL_CHOOSE	Choose	Choisir	Wählen	Elegir	Scegli	Escolher
+MENU_LABEL_CLASSIC	Classic	Classique	Klassisch	Clásico	Classico	Clássico
+MENU_LABEL_CLASSIC_CHANGED	Classic, changed	Classique, modifié	Klassisch, geändert	Clásico, cambiado	Classico, modificato	Clássico, alterado
+MENU_LABEL_CLOSE	Close	Fermer	Schließen	Cerrar	Chiudi	Fechar
+MENU_LABEL_CONFIRM_CLASSIC_PRESET	Confirm Classic preset	Confirmer le préréglage Classique	Voreinstellung Klassisch bestätigen	Confirmar preajuste Clásico	Conferma preimpostazione Classico	Confirmar predefinição Clássico
+MENU_LABEL_CONFIRM_DELETE	Confirm delete	Confirmer la suppression	Löschen bestätigen	Confirmar borrado	Conferma eliminazione	Confirmar eliminação
+MENU_LABEL_CONFIRM_NEW_GAME	Confirm new game	Confirmer la nouvelle partie	Neues Spiel bestätigen	Confirmar nueva partida	Conferma nuova partita	Confirmar novo jogo
+MENU_LABEL_CONFIRM_SAVE	Confirm save	Confirmer la sauvegarde	Speichern bestätigen	Confirmar guardado	Conferma salvataggio	Confirmar gravação
+MENU_LABEL_CONFIRM_SETTINGS_RESET	Confirm settings reset	Confirmer la réinitialisation	Zurücksetzen bestätigen	Confirmar restablecimiento	Conferma ripristino	Confirmar reposição
+MENU_LABEL_DELETE	Delete	Supprimer	Löschen	Borrar	Elimina	Apagar
+MENU_LABEL_LEGEND_BACK	legend|Back	Retour	Zurück	Atrás	Indietro	Voltar
+MENU_LABEL_LEGEND_MORE	legend|More	Suite	Mehr	Más	Altro	Mais
+MENU_LABEL_LEGEND_RESUME	legend|Resume	Reprendre	Fortsetzen	Continuar	Riprendi	Continuar
+MENU_LABEL_LOAD	Load	Charger	Laden	Cargar	Carica	Carregar
+MENU_LABEL_MARK_CHANGED	(changed)	(modifié)	(geändert)	(cambiado)	(modificato)	(alterado)
+MENU_LABEL_MARK_CURRENT	(current)	(actuel)	(aktuell)	(actual)	(attuale)	(atual)
+MENU_LABEL_MODERN	Modern	Moderne	Modern	Moderno	Moderno	Moderno
+MENU_LABEL_MODERN_CHANGED	Modern, changed	Moderne, modifié	Modern, geändert	Moderno, cambiado	Moderno, modificato	Moderno, alterado
+MENU_LABEL_MORE_OPTIONS	More options	Plus d'options	Weitere Optionen	Más opciones	Altre opzioni	Mais opções
+MENU_LABEL_CONSOLE	Console	Console	Konsole	Consola	Console	Consola
+MENU_LABEL_DEFAULT	Default	Défaut	Standard	Por defecto	Predefinito	Padrão
+MENU_LABEL_MORE_GROUP_AUTO_CAMERA	Auto camera	Caméra Auto	Auto-Kamera	Cámara Auto	Telecamera Auto	Câmara Auto
+MENU_LABEL_MORE_GROUP_MOUSE	Mouse	Souris	Maus	Ratón	Mouse	Rato
+MENU_LABEL_MORE_GROUP_GAMEPAD	Gamepad	Manette	Gamepad	Mando	Controller	Comando
+MENU_LABEL_MORE_GROUP_GRAPHICS	Graphics	Graphismes	Grafik	Gráficos	Grafica	Gráficos
+MENU_LABEL_MORE_GROUP_SOUND	Sound	Son	Ton	Sonido	Audio	Som
+MENU_LABEL_MORE_GROUP_SCENES	Scenes	Scènes	Szenen	Escenas	Scene	Cenas
+MENU_LABEL_MORE_GROUP_FIX_RETAIL	Fix retail bugs	Bugs d'origine	Originalfehler	Fallos originales	Bug originali	Bugs originais
+MENU_LABEL_RETAIL_FIXES_NO	fix_retail|No	non corrigés	nicht behoben	sin corregir	non corretti	não corrigidos
+MENU_LABEL_RETAIL_FIXES_YES	fix_retail|Yes	corrigés	behoben	corregidos	corretti	corrigidos
+MENU_LABEL_RETAIL_FIXES_CUSTOM	fix_retail|Custom	sur mesure	angepasst	a medida	su misura	sob medida
+MENU_LABEL_NO_KEEP_IT	No, keep it	Non, la garder	Nein, behalten	No, conservarla	No, tienilo	Não, manter
+MENU_LABEL_NO_KEEP_MODERN	No, keep Modern	Non, garder Moderne	Nein, Modern behalten	No, mantener Moderno	No, tieni Moderno	Não, manter Moderno
+MENU_LABEL_NO_KEEP_MY_GAME	No, keep my game	Non, garder ma partie	Nein, mein Spiel behalten	No, mantener mi partida	No, tieni la mia partita	Não, manter o meu jogo
+MENU_LABEL_NO_KEEP_MY_SETTINGS	No, keep my settings	Non, garder mes réglages	Nein, meine Einstellungen behalten	No, mantener mis ajustes	No, tieni le mie impostazioni	Não, manter as minhas definições
+MENU_LABEL_OPEN	Open	Ouvrir	Öffnen	Abrir	Apri	Abrir
+MENU_LABEL_PRESET	Preset	Préréglage	Voreinstellung	Preajuste	Preimpostazione	Predefinição
+MENU_LABEL_RESTORE	Restore	Rétablir	Wiederherstellen	Restablecer	Ripristina	Repor
+MENU_LABEL_SAVE	Save	Sauvegarder	Speichern	Guardar	Salva	Gravar
+MENU_LABEL_YES_DELETE	Yes, delete it	Oui, la supprimer	Ja, löschen	Sí, borrarla	Sì, eliminalo	Sim, apagar
+MENU_LABEL_YES_PLAY_CLASSIC	Yes, play Classic	Oui, jouer en Classique	Ja, Klassisch spielen	Sí, jugar en Clásico	Sì, gioca in Classico	Sim, jogar em Clássico
+MENU_LABEL_YES_RESET_SETTINGS	Yes, reset settings	Oui, réinitialiser	Ja, zurücksetzen	Sí, restablecer	Sì, ripristina	Sim, repor
+MENU_LABEL_YES_SAVE_OVER	Yes, save over it	Oui, l'écraser	Ja, überschreiben	Sí, sobrescribirla	Sì, sovrascrivilo	Sim, gravar por cima
+MENU_LABEL_YES_START_AGAIN	Yes, start again	Oui, recommencer	Ja, neu anfangen	Sí, empezar de nuevo	Sì, ricomincia	Sim, recomeçar
+
+# M2: the hub and the pages that have come over (Sound), the prototype's stand-in translations.
+MENU_LABEL_OPTIONS	Options	Options	Optionen	Opciones	Opzioni	Opções
+MENU_LABEL_RETURN_GAME	Return to the game	Retour au jeu	Zurück zum Spiel	Volver al juego	Torna al gioco	Voltar ao jogo
+MENU_LABEL_SOUND	Sound	Son	Ton	Sonido	Audio	Som
+MENU_LABEL_ADVANCED_RESET	Advanced and reset	Avancé et réinitialisation	Erweitert und Zurücksetzen	Avanzado y restablecer	Avanzate e ripristino	Avançado e reposição
+MENU_LABEL_REVERSE_STEREO	Reverse stereo	Stéréo inverse	Stereo invertieren	Invertir canales estéreo	Ribaltare suono stereo	Estéreo inverso
+MENU_LABEL_OFF	Off	Non	Aus	No	No	Não
+MENU_LABEL_ON	On	Oui	An	Sí	Sì	Sim
+MENU_LABEL_NONE	None	Aucune	Keine	Ninguna	Nessuna	Nenhuma
+MENU_LABEL_LANGUAGE_INTERFACE	Language and interface	Langue et interface	Sprache und Oberfläche	Idioma e interfaz	Lingua e interfaccia	Idioma e interface
+MENU_LABEL_TEXT	Text	Texte	Text	Texto	Testo	Texto
+MENU_LABEL_VOICES	Voices	Voix	Stimmen	Voces	Voci	Vozes
+MENU_LABEL_SUBTITLES	Subtitles	Sous-titres	Untertitel	Subtítulos	Sottotitoli	Legendas
+MENU_LABEL_ENGLISH	English	English	English	English	English	English
+MENU_LABEL_FRANCAIS	Français	Français	Français	Français	Français	Français
+MENU_LABEL_DEUTSCH	Deutsch	Deutsch	Deutsch	Deutsch	Deutsch	Deutsch
+MENU_LABEL_ESPANOL	Español	Español	Español	Español	Español	Español
+MENU_LABEL_ITALIANO	Italiano	Italiano	Italiano	Italiano	Italiano	Italiano
+MENU_LABEL_PORTUGUES	Português	Português	Português	Português	Português	Português
+MENU_LABEL_DISPLAY_GRAPHICS	Display and graphics	Affichage et graphismes	Anzeige und Grafik	Pantalla y gráficos	Schermo e grafica	Ecrã e gráficos
+MENU_LABEL_SCREEN_RESOLUTION	Resolution	Résolution	Auflösung	Resolución	Risoluzione	Resolução
+MENU_LABEL_VSYNC	Vsync	Vsync	Vsync	Vsync	Vsync	Vsync
+MENU_LABEL_FRAME_RATE	Frame rate	Images par seconde	Bildrate	Imágenes por segundo	Framerate	Imagens por segundo
+MENU_LABEL_TEXTURE_FILTER	Texture filter	Filtrage textures	Texturfilter	Filtro de texturas	Filtro texture	Filtro de texturas
+MENU_LABEL_DITHERING	Dithered shading	Tramage	Dithering	Tramado	Dithering	Pontilhado
+MENU_LABEL_SCALING	Scaling	Mise à l'échelle	Skalierung	Escalado	Ridimensionamento	Escala
+MENU_LABEL_HORIZONTAL	Horizontal	Horizontal	Horizontal	Horizontal	Orizzontale	Horizontal
+MENU_LABEL_BILINEAR	Bilinear	Bilinéaire	Bilinear	Bilineal	Bilineare	Bilinear
+MENU_LABEL_NEAREST	Nearest	Brute	Direkt	Directo	Diretto	Direta
+MENU_LABEL_LINEAR	Linear	Linéaire	Linear	Lineal	Lineare	Linear
+MENU_LABEL_PIXEL_ART	Pixel art	Pixel art	Pixel-Art	Pixel art	Pixel art	Pixel art
+MENU_LABEL_MARK_UNFINISHED	(unfinished)	(inachevée)	(unfertig)	(sin terminar)	(incompiuta)	(inacabada)
+MENU_LABEL_RENDERER	Renderer	Rendu	Renderer	Renderizador	Renderer	Renderizador
+MENU_LABEL_SOFTWARE	Software	Logiciel	Software	Software	Software	Software
+MENU_LABEL_CONTROLS_CAMERA	Controls and camera	Commandes et caméra	Steuerung und Kamera	Controles y cámara	Comandi e telecamera	Controlos e câmara
+MENU_LABEL_KEYS_BUTTONS	Keys and buttons	Touches et boutons	Tasten und Knöpfe	Teclas y botones	Tasti e pulsanti	Teclas e botões
+MENU_LABEL_OUTDOORS_CAMERA	Outdoors camera	Caméra extérieure	Kamera draußen	Cámara exterior	Telecamera esterni	Câmara exterior
+MENU_LABEL_INDOORS_CAMERA	Indoors camera	Caméra intérieure	Kamera drinnen	Cámara interior	Telecamera interni	Câmara interior
+MENU_LABEL_MOVIE_CAMERA	Movie camera	Caméra cinéma	Filmkamera	Cámara de cine	Telecamera cinema	Câmara de cinema
+MENU_LABEL_AUTO	Auto	Auto	Auto	Auto	Auto	Auto
+MENU_LABEL_FOLLOW	Follow	Suivi	Folgen	Seguir	Segui	Seguir
+MENU_LABEL_CAMERA_CLASSIC	camera|Classic	Classique	Klassisch	Clásica	Classica	Clássica

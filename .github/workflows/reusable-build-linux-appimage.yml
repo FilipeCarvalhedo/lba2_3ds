@@ -1,0 +1,106 @@
+name: Build Linux AppImage (reusable)
+
+# Reusable build steps for the Linux AppImage target. Called by
+# release-linux-appimage.yml (tag-triggered) and release-latest.yml (rolling
+# pre-release). Produces a `dist/` directory with the AppImage + .zsync
+# files and uploads it as a workflow artifact named
+# `<artifact-prefix>-<arch>`.
+#
+# See docs/RELEASING.md "Adding a new release target" for the recipe this
+# file follows.
+
+on:
+  workflow_call:
+    inputs:
+      artifact-prefix:
+        description: >-
+          Prefix for the upload-artifact name. Caller appends -<arch>.
+          Tag releases pass "AppImage" (default); release-latest passes
+          "latest-linux" so its download-artifact pattern picks them up.
+        type: string
+        required: false
+        default: AppImage
+      update-channel:
+        description: >-
+          gh-releases-zsync tag keyword the bundled self-updater follows.
+          Tag releases pass "latest" (default, newest stable); release-latest
+          passes "latest-pre" so a rolling build tracks the rolling channel
+          instead of replacing itself with the newest stable release.
+        type: string
+        required: false
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: "Build ${{ matrix.arch }}"
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runs-on: ubuntu-latest
+            arch: x86_64
+          - runs-on: ubuntu-24.04-arm
+            arch: aarch64
+    container: ghcr.io/pkgforge-dev/archlinux:latest
+    timeout-minutes: 45
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Preparing Container
+        uses: pkgforge-dev/anylinux-setup-action@ba7321e11074f9e387a0634e653d09b115d576cd # v6
+      # The script pulls from Arch mirrors and downloads appimagetool from a
+      # GitHub release; both have failed a leg outright when upstream returned
+      # 5xx. Retry the whole script rather than any one fetch: pacman and the
+      # CMake build are both incremental, so a second attempt costs seconds,
+      # and appimagetool's own internal retries are already exhausted by then.
+      - name: Make AppImage
+        env:
+          LBA2_UPDATE_CHANNEL: ${{ inputs.update-channel }}
+        run: |
+          for attempt in 1 2 3; do
+            # Start each attempt from a clean AppDir: a run that died inside
+            # quick-sharun leaves a half-populated tree behind, and the next
+            # attempt would then fail on that rather than on the real cause.
+            rm -rf ./AppDir ./dist
+            if /bin/sh ./scripts/packaging/make-appimage.sh; then
+              exit 0
+            fi
+            echo "AppImage build attempt ${attempt} failed; retrying in 15s"
+            sleep 15
+          done
+          echo "AppImage build failed after 3 attempts" >&2
+          exit 1
+      # make-appimage.sh installs shaderc itself, so this only proves the
+      # install did what the tag claims: the configure warns rather than fails
+      # when no GLSL compiler is found, and a green build alone would say
+      # nothing about whether the shipped renderer can start.
+      - name: Verify shaders are embedded (SPIR-V)
+        run: |
+          HDR="build/LIB386/PLATFORM/SDL3/GPU/sdl3gpu_shader_formats.h"
+          if ! grep -q "SDL3GPU_SHADERFORMAT_SPIRV_AVAILABLE 1" "$HDR"; then
+            echo "expected SPIRV_AVAILABLE 1 in $HDR:" >&2
+            cat "$HDR" >&2
+            exit 1
+          fi
+      - name: Upload temporary artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-prefix }}-${{ matrix.arch }}
+          path: |
+            dist
+            !dist/*-symbols.tar.xz
+
+      # Its own artifact, so it outlives the rolling release, which replaces its
+      # assets on every push: scripts/dev/symbolize_crash.py --fetch finds it by the
+      # commit in a crash block. A tag release also attaches it to the release.
+      - name: Upload symbols
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-prefix }}-${{ matrix.arch }}-symbols
+          path: dist/*-symbols.tar.xz
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,65 @@
+name: Nintendo Switch
+
+on:
+  push:
+    paths-ignore: &doc-paths
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.vscode/**'
+      - '.editorconfig'
+      - '.git-blame-ignore-revs'
+      - 'cliff.toml'
+  pull_request:
+    paths-ignore: *doc-paths
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      artifact-name:
+        description: Name of the SD-card package artifact for the caller to download.
+        type: string
+        required: false
+        default: lba2cc-switch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build-switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and package with the pinned Docker SDK
+        run: bash scripts/dev/build-switch.sh
+      - name: Check live NetLoader logs with the pinned SDK
+        run: |
+          image="$(tr -d '[:space:]' < docker/switch-image.txt)"
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/src" --workdir /src \
+            "$image" python3 tests/platform/test_switch_netloader.py
+      - name: Upload SD-card package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-name || 'lba2cc-switch' }}
+          path: out/lba2cc-switch.zip
+          if-no-files-found: error
+      - name: Upload matching debug ELF
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lba2cc-switch-debug
+          path: out/switch/debug/lba2cc.elf
+          if-no-files-found: error
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lba2cc-switch-build-log
+          path: build_logs/switch-build-*.log
+          if-no-files-found: warn

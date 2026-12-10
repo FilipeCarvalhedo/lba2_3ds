@@ -1,0 +1,239 @@
+#pragma once
+
+#include <PLATFORM/INPUT.H>
+
+// -----------------------------------------------------------------------------
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// -----------------------------------------------------------------------------
+extern S32 AsciiMode;
+extern S32 Key;
+extern U8 TabKeys[];
+extern WINDOW_PROC_PTR OldKeybWindowProc;
+extern WINDOW_PROC KeybWindowProc;
+extern HANDLE AsciiMutex;
+
+// -----------------------------------------------------------------------------
+extern S32 GetAscii();
+extern void ClearAsciiBuffer();
+extern void ManageKeyboard();
+
+// -----------------------------------------------------------------------------
+#define AllowExtendedKeyb()
+#define KeyIndex(x) ((x) < 256 ? (x) : 256 - 32 + ((x) >> 3))
+#define KeyBit(x) ((x) < 256 ? 0x80 : (1 << ((x) & 7)))
+#define CheckKey(x)                  \
+    ((x) < 256 ? TabKeys[(x)] & 0x80 \
+               : TabKeys[256 - 32 + ((x) >> 3)] & (1 << ((x) & 7)))
+
+// -----------------------------------------------------------------------------
+#define K_UP PLATFORM_SCANCODE_UP
+#define K_DOWN PLATFORM_SCANCODE_DOWN
+#define K_LEFT PLATFORM_SCANCODE_LEFT
+#define K_RIGHT PLATFORM_SCANCODE_RIGHT
+#define K_HOME PLATFORM_SCANCODE_HOME
+#define K_PAGE_UP PLATFORM_SCANCODE_PAGEUP
+#define K_PAGE_DOWN PLATFORM_SCANCODE_PAGEDOWN
+#define K_END PLATFORM_SCANCODE_END
+
+#define K_SPACE PLATFORM_SCANCODE_SPACE
+#define K_ENTER PLATFORM_SCANCODE_RETURN
+#define K_SUPPR PLATFORM_SCANCODE_DELETE
+#define K_INSER PLATFORM_SCANCODE_INSERT
+#define K_CAPSLOCK PLATFORM_SCANCODE_CAPSLOCK
+#define K_ALT PLATFORM_SCANCODE_LALT
+#define K_CTRL PLATFORM_SCANCODE_LCTRL
+#define K_CTRL_LEFT PLATFORM_SCANCODE_LCTRL
+#define K_CTRL_RIGHT PLATFORM_SCANCODE_RCTRL
+#define K_ALT_LEFT PLATFORM_SCANCODE_LALT
+#define K_ALT_RIGHT PLATFORM_SCANCODE_RALT
+#define K_SHIFT PLATFORM_SCANCODE_LSHIFT
+#define K_SHIFT_LEFT PLATFORM_SCANCODE_LSHIFT
+#define K_SHIFT_RIGHT PLATFORM_SCANCODE_RSHIFT
+
+#define K_ESC PLATFORM_SCANCODE_ESCAPE
+
+#define K_F1 PLATFORM_SCANCODE_F1
+#define K_F2 PLATFORM_SCANCODE_F2
+#define K_F3 PLATFORM_SCANCODE_F3
+#define K_F4 PLATFORM_SCANCODE_F4
+#define K_F5 PLATFORM_SCANCODE_F5
+#define K_F6 PLATFORM_SCANCODE_F6
+#define K_F7 PLATFORM_SCANCODE_F7
+#define K_F8 PLATFORM_SCANCODE_F8
+#define K_F9 PLATFORM_SCANCODE_F9
+#define K_F10 PLATFORM_SCANCODE_F10
+#define K_F11 PLATFORM_SCANCODE_F11
+#define K_F12 PLATFORM_SCANCODE_F12
+
+#define K_PLUS PLATFORM_SCANCODE_EQUALS
+#define K_MOINS PLATFORM_SCANCODE_MINUS
+#define K_BACKSPACE PLATFORM_SCANCODE_BACKSPACE
+#define K_TAB PLATFORM_SCANCODE_TAB
+#define K_NUMLOCK PLATFORM_SCANCODE_NUMLOCKCLEAR
+
+#define K_PRINTSCR PLATFORM_SCANCODE_PRINTSCREEN
+#define K_SCROLLLOCK PLATFORM_SCANCODE_SCROLLLOCK
+#define K_PAUSE PLATFORM_SCANCODE_PAUSE
+
+#define K_NUMPAD_1 PLATFORM_SCANCODE_KP_1
+#define K_NUMPAD_2 PLATFORM_SCANCODE_KP_2
+#define K_NUMPAD_3 PLATFORM_SCANCODE_KP_3
+#define K_NUMPAD_4 PLATFORM_SCANCODE_KP_4
+#define K_NUMPAD_5 PLATFORM_SCANCODE_KP_5
+#define K_NUMPAD_6 PLATFORM_SCANCODE_KP_6
+#define K_NUMPAD_7 PLATFORM_SCANCODE_KP_7
+#define K_NUMPAD_8 PLATFORM_SCANCODE_KP_8
+#define K_NUMPAD_9 PLATFORM_SCANCODE_KP_9
+#define K_NUMPAD_0 PLATFORM_SCANCODE_KP_0
+
+#define K_NUMPAD_ENTER PLATFORM_SCANCODE_KP_ENTER
+
+#define K_NUMPAD_POINT PLATFORM_SCANCODE_KP_DECIMAL
+
+#define K_NUMPAD_DIV PLATFORM_SCANCODE_KP_DIVIDE
+#define K_NUMPAD_MUL PLATFORM_SCANCODE_KP_MULTIPLY
+#define K_NUMPAD_PLUS PLATFORM_SCANCODE_KP_PLUS
+#define K_NUMPAD_MOINS PLATFORM_SCANCODE_KP_MINUS
+
+#define K_WINDOWS_LEFT PLATFORM_SCANCODE_LGUI
+#define K_WINDOWS_RIGHT PLATFORM_SCANCODE_RGUI
+#define K_APPLICATION PLATFORM_SCANCODE_APPLICATION
+
+#define K_GRAY_UP PLATFORM_SCANCODE_UP
+#define K_GRAY_DOWN PLATFORM_SCANCODE_DOWN
+#define K_GRAY_LEFT PLATFORM_SCANCODE_LEFT
+#define K_GRAY_RIGHT PLATFORM_SCANCODE_RIGHT
+#define K_GRAY_HOME K_HOME
+#define K_GRAY_END K_END
+#define K_GRAY_PAGE_UP K_PAGE_UP
+#define K_GRAY_PAGE_DOWN K_PAGE_DOWN
+#define K_GRAY_INSER K_INSER
+#define K_GRAY_SUPPR K_SUPPR
+
+#define K_CARRE PLATFORM_SCANCODE_GRAVE
+
+#define K_A PLATFORM_SCANCODE_A
+#define K_B PLATFORM_SCANCODE_B
+#define K_C PLATFORM_SCANCODE_C
+#define K_D PLATFORM_SCANCODE_D
+#define K_E PLATFORM_SCANCODE_E
+#define K_F PLATFORM_SCANCODE_F
+#define K_G PLATFORM_SCANCODE_G
+#define K_H PLATFORM_SCANCODE_H
+#define K_I PLATFORM_SCANCODE_I
+#define K_J PLATFORM_SCANCODE_J
+#define K_K PLATFORM_SCANCODE_K
+#define K_L PLATFORM_SCANCODE_L
+#define K_M PLATFORM_SCANCODE_M
+#define K_N PLATFORM_SCANCODE_N
+#define K_O PLATFORM_SCANCODE_O
+#define K_P PLATFORM_SCANCODE_P
+#define K_Q PLATFORM_SCANCODE_Q
+#define K_R PLATFORM_SCANCODE_R
+#define K_S PLATFORM_SCANCODE_S
+#define K_T PLATFORM_SCANCODE_T
+#define K_U PLATFORM_SCANCODE_U
+#define K_V PLATFORM_SCANCODE_V
+#define K_W PLATFORM_SCANCODE_W
+#define K_X PLATFORM_SCANCODE_X
+#define K_Y PLATFORM_SCANCODE_Y
+#define K_Z PLATFORM_SCANCODE_Z
+
+#define K_1 PLATFORM_SCANCODE_1
+#define K_2 PLATFORM_SCANCODE_2
+#define K_3 PLATFORM_SCANCODE_3
+#define K_4 PLATFORM_SCANCODE_4
+#define K_5 PLATFORM_SCANCODE_5
+#define K_6 PLATFORM_SCANCODE_6
+#define K_7 PLATFORM_SCANCODE_7
+#define K_8 PLATFORM_SCANCODE_8
+#define K_9 PLATFORM_SCANCODE_9
+#define K_0 PLATFORM_SCANCODE_0
+
+#define K_INF PLATFORM_SCANCODE_KP_LESS
+#define K_EXC PLATFORM_SCANCODE_SLASH
+
+// -----------------------------------------------------------------------------
+#define A_UP PLATFORM_KEYCODE_UP
+#define A_DOWN PLATFORM_KEYCODE_DOWN
+#define A_LEFT PLATFORM_KEYCODE_LEFT
+#define A_RIGHT PLATFORM_KEYCODE_RIGHT
+
+#define A_HOME PLATFORM_KEYCODE_HOME
+#define A_END PLATFORM_KEYCODE_END
+#define A_PGUP PLATFORM_KEYCODE_PAGEUP
+#define A_PGDN PLATFORM_KEYCODE_PAGEDOWN
+
+#define A_SPACE PLATFORM_KEYCODE_SPACE
+#define A_RETURN PLATFORM_KEYCODE_RETURN
+
+#define A_SUPPR PLATFORM_KEYCODE_DELETE
+#define A_INS PLATFORM_KEYCODE_INSERT
+#define A_CARRE PLATFORM_SCANCODE_TO_KEYCODE(PLATFORM_SCANCODE_GRAVE)
+
+#define A_ESC PLATFORM_KEYCODE_ESCAPE
+
+#define A_F1 PLATFORM_KEYCODE_F1
+#define A_F2 PLATFORM_KEYCODE_F2
+#define A_F3 PLATFORM_KEYCODE_F3
+#define A_F4 PLATFORM_KEYCODE_F4
+#define A_F5 PLATFORM_KEYCODE_F5
+#define A_F6 PLATFORM_KEYCODE_F6
+#define A_F7 PLATFORM_KEYCODE_F7
+#define A_F8 PLATFORM_KEYCODE_F8
+#define A_F9 PLATFORM_KEYCODE_F9
+#define A_F10 PLATFORM_KEYCODE_F10
+#define A_F11 PLATFORM_KEYCODE_F11
+#define A_F12 PLATFORM_KEYCODE_F12
+
+#define A_N_PLUS PLATFORM_KEYCODE_KP_PLUS
+#define A_N_MOINS PLATFORM_KEYCODE_KP_MINUS
+#define A_BACKSPACE PLATFORM_SCANCODE_BACKSPACE
+#define A_TAB PLATFORM_KEYCODE_TAB
+#define A_NUMLOCK PLATFORM_KEYCODE_NUMLOCKCLEAR
+
+#define A_A 'A'
+#define A_B 'B'
+#define A_C 'C'
+#define A_D 'D'
+#define A_E 'E'
+#define A_F 'F'
+#define A_G 'G'
+#define A_H 'H'
+#define A_I 'I'
+#define A_J 'J'
+#define A_K 'K'
+#define A_L 'L'
+#define A_M 'M'
+#define A_N 'N'
+#define A_O 'O'
+#define A_P 'P'
+#define A_Q 'Q'
+#define A_R 'R'
+#define A_S 'S'
+#define A_T 'T'
+#define A_U 'U'
+#define A_V 'V'
+#define A_W 'W'
+#define A_X 'X'
+#define A_Y 'Y'
+#define A_Z 'Z'
+
+#define A_1 '1'
+#define A_2 '2'
+#define A_3 '3'
+#define A_4 '4'
+#define A_5 '5'
+#define A_6 '6'
+#define A_7 '7'
+#define A_8 '8'
+#define A_9 '9'
+#define A_0 '0'
+
+// =============================================================================
+#ifdef __cplusplus
+}
+#endif

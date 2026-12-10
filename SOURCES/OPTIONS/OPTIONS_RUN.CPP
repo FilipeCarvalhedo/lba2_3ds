@@ -1,0 +1,167 @@
+// The new menu inside lba2cc: its loop, run from today's menu (OPTIONS_RUN.H). Each frame takes
+// the input, lets the menu update and draw itself into Log, and presents, as the prototype's
+// own main loop does; the menu neither waits for a key nor presents a frame itself.
+#include "OPTIONS_RUN.H"
+
+#include "OPTIONS_ANSWER.H"
+
+#include "OPTIONS.H"
+#include "OPTIONS_INTERNAL.H"
+#include "OPTIONS_PIECES.H"
+#include "OPTIONS_TRACE.H"
+
+#include "../CONSOLE/CONSOLE.H" /* Console_IsOpen */
+#include "../INPUT.H"
+
+#include <SVGA/DIRTYBOX.H>
+#include <SVGA/SCREEN.H>
+#include <SYSTEM/FASTCPY.H> /* FastCopy, behind CopyScreen */
+
+#include <stdio.h>
+#include <string.h>
+
+static void Present() {
+    BoxStaticAdd(0, 0, (S32)ModeDesiredX - 1, (S32)ModeDesiredY - 1);
+    BoxUpdate();
+}
+
+// The voice's text, traced when it changes ("menu: say ..."), so a fixture can read what the
+// help says on each row. Each opening of the page traces its first text again.
+static char s_traced[sizeof g_menuVoice.text];
+static void TraceVoice() {
+    char *last = s_traced;
+    if (strcmp(last, g_menuVoice.text) == 0)
+        return;
+    snprintf(last, sizeof s_traced, "%s", g_menuVoice.text);
+    Menu_Trace("say %s", last);
+}
+
+// The window over a list longer than the screen, traced when a page opens with one and when the
+// frame's scroll bar changes ("menu: view first=F visible=V total=T", first counted from 0;
+// "menu: view all" when the bar goes on the same page), so a fixture can follow the window as
+// the cursor and the wheel move it. A list that fits says nothing.
+static ScrollBarInfo s_view;
+static int s_viewPage = -1;
+static void TraceView() {
+    const ScrollBarInfo &b = Menu_ScrollBar();
+    if (Menu_TopPage() != s_viewPage) { // a page opened: its window is news, however like the last
+        s_viewPage = Menu_TopPage();
+        s_view.shown = false;
+    }
+    if (b.shown == s_view.shown &&
+        (!b.shown || (b.first == s_view.first && b.visible == s_view.visible && b.total == s_view.total)))
+        return;
+    s_view = b;
+    if (b.shown)
+        Menu_Trace("view first=%d visible=%d total=%d", b.first, b.visible, b.total);
+    else
+        Menu_Trace("view all");
+}
+
+// Today's Sound page's sounds while the Sound page is up: the paused game samples play, and the
+// volume row under the cursor plays at its level ("menu: preview <setting>" when one starts).
+struct SoundPage {
+    bool up;
+    S32 wasPaused;
+};
+static void SoundFrame(SoundPage &sp) {
+    const bool up = !Menu_Closed() && Menu_TopPage() == P_SOUND;
+    if (up != sp.up) {
+        if (up)
+            sp.wasPaused = Options_GameSoundPageOpen();
+        else
+            Options_GameSoundPageClose(sp.wasPaused);
+        sp.up = up;
+    }
+    const Row *r = up ? Menu_CursorRow() : NULL;
+    if (r && r->type == R_SETTING && Options_GameSoundPreview(r->arg))
+        Menu_Trace("preview %s", MenuSettings_Def(r->arg).id);
+}
+
+// Keys and buttons has no page of its own yet (the plan's M6): opening it runs today's Controller
+// page, drawn and run as today's Options menu runs it, and leaving that comes back to the row.
+// While it runs, a script's `waitfor` sees today's page, not the new menu under it.
+static int s_gamePage = 0;
+static void KeysFrame() {
+    if (Menu_Closed() || Menu_TopPage() != P_KEYS)
+        return;
+    Menu_Trace("controller page");
+    s_gamePage = 1;
+    Options_GameControllerPage();
+    s_gamePage = 0;
+    Menu_Back();
+    Options_HostReset(); // what closed it is held, not pressed again
+}
+
+// The console opened from the Console row is lba2cc's own (Host_OpenConsole): it takes the input
+// while it is up, and the menu traces when it goes ("menu: close console"). What closed it is held,
+// not pressed again on the menu. One F12 opened is not traced.
+static void ConsoleFrame(bool &up) {
+    if (Options_ConsoleFromRow()) {
+        up = true;
+        return;
+    }
+    if (!up)
+        return;
+    up = false;
+    Options_ConsoleClosed();
+    Menu_Trace("close console");
+    Options_HostReset();
+}
+
+static int s_running = 0; // RunOn's loop has the frame
+
+int Options_ScriptState(char *page, size_t pageCap, char *cursor, size_t cursorCap) {
+    if (!s_running || !g_menuDepth || s_gamePage)
+        return 0;
+    if (page && pageCap) {
+        snprintf(page, pageCap, "%s", MenuText_En(g_menuPages[Menu_TopPage()].name));
+    }
+    if (cursor && cursorCap) {
+        const Row *r = Menu_CursorRow();
+        snprintf(cursor, cursorCap, "%s", r ? (r->type == R_PRESET_ROW ? "preset row" : Menu_RowLabel(*r, 0)) : "-");
+    }
+    return 1;
+}
+
+// Until the player leaves the page (Esc at the bottom of the stack plays: Game_Play), or an
+// armed `ui` capture has taken its frame.
+static void RunOn(int page) {
+    Menu_OpenAlone(page);
+    s_traced[0] = 0;
+    s_viewPage = -1;
+    GamePieces_InitPlasma();
+    Options_HostReset();
+    SoundPage sound = {false, 0};
+    bool console = false;
+    s_running = 1;
+    for (;;) {
+        Options_HostFrame();
+        ConsoleFrame(console);
+        if (!Console_IsOpen()) // a console up takes the input: the pointer moves nothing beneath it
+            Menu_Update();
+        ConsoleFrame(console);
+        KeysFrame();
+        TraceVoice();
+        SoundFrame(sound);
+        if (Menu_Closed())
+            break;
+        Menu_Draw();
+        TraceView();
+        Present();
+        if (Options_TakeCapture())
+            break;
+    }
+    s_running = 0;
+    if (sound.up)
+        Options_GameSoundPageClose(sound.wasPaused);
+}
+
+void Options_Run(void) { RunOn(P_HUB); }
+
+void Options_RunMore(void) {
+    RunOn(P_MORE);
+    CopyScreen(Screen, Log);
+    BoxStaticAdd(0, 0, (S32)ModeDesiredX - 1, (S32)ModeDesiredY - 1);
+    WaitNoInput();
+}
