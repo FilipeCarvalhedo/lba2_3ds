@@ -369,6 +369,8 @@ void TouchInput_SetGameplay(S32 gameplay) {
     }
 }
 
+S32 TouchInput_IsGameplay(void) { return s_gameplay; }
+
 /* ---------------------------------------------------------------------------
  * Public API
  * --------------------------------------------------------------------------- */

@@ -1,6 +1,7 @@
 #include "C_EXTERN.H"
 #include "GRILLE.H"
 #include "INPUT_BINDINGS.H"
+#include "TOUCH_INPUT.H"
 #include "BOTTOM.H"
 #include <PLATFORM/INPUT.H>
 
@@ -11,7 +12,7 @@ extern S16 *MapSommetY;
 static void ReadPanelState(ThreeDSBottomState *state) {
     memset(state, 0, sizeof(*state));
     memset(state->items, 255, sizeof(state->items));
-    if (!(Bindings_GetContext() & BINDINGS_CONTEXT_GAMEPLAY) ||
+    if (!TouchInput_IsGameplay() ||
         NumCube < 0 || NewCube != -1 || !BufCube)
         return;
     state->available = true;
@@ -41,7 +42,7 @@ static void ReadPanelState(ThreeDSBottomState *state) {
 }
 
 static uint32_t GetModeKey(unsigned mode) {
-    if (mode >= 4 || !(Bindings_GetContext() & BINDINGS_CONTEXT_GAMEPLAY) || NewCube != -1)
+    if (mode >= 4 || !TouchInput_IsGameplay() || NewCube != -1)
         return 0;
     U32 first = DefKeys[14 + mode].Key1;
     U32 second = DefKeys[14 + mode].Key2;

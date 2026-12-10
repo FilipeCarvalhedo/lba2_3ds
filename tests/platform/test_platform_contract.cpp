@@ -1049,6 +1049,7 @@ static void test_touch_recenter_scope_pulse_and_bindings() {
     ClearNoRepeatInput();
     memset(TabKeys, 0, sizeof(TabKeys));
     TouchOverlay_Init();
+    ASSERT_EQ_INT(0, TouchInput_IsGameplay());
     LastInputWasTouch = 0;
     PlatformEvent touch = {};
     touch.type = PLATFORM_EVENT_FINGER_DOWN;
@@ -1059,6 +1060,7 @@ static void test_touch_recenter_scope_pulse_and_bindings() {
     ASSERT_TRUE(!CheckKey(K_ENTER));
 
     TouchInput_SetGameplay(1);
+    ASSERT_EQ_INT(1, TouchInput_IsGameplay());
     LastInputWasTouch = 0;
     LastInputWasKeyboard = 1;
     ASSERT_EQ_INT(1, TouchOverlay_HandleEvent(&touch));
@@ -1072,6 +1074,7 @@ static void test_touch_recenter_scope_pulse_and_bindings() {
     ASSERT_EQ_INT(0, LastInputWasTouch);
     ASSERT_EQ_INT(0, Key);
     TouchInput_SetGameplay(0);
+    ASSERT_EQ_INT(0, TouchInput_IsGameplay());
     ASSERT_TRUE(!CheckKey(K_ENTER));
     TouchInput_SetGameplay(1);
     touch.type = PLATFORM_EVENT_FINGER_MOTION;
@@ -1191,6 +1194,20 @@ static void test_touch_recenter_between_gameplay_polls() {
     ResetEvents();
 }
 
+static void test_touch_gameplay_without_modal_circle(void) {
+    U32 previous = Bindings_GetContext();
+    Bindings_SetContext(0);
+    TouchOverlay_Init();
+    Bindings_SetGameplay(1);
+    TouchInput_SetGameplay(1);
+    ASSERT_EQ_UINT(0, Bindings_GetContext() & BINDINGS_CONTEXT_GAMEPLAY);
+    ASSERT_EQ_INT(1, TouchInput_IsGameplay());
+    TouchInput_SetGameplay(0);
+    ASSERT_EQ_INT(0, TouchInput_IsGameplay());
+    TouchOverlay_Shutdown();
+    Bindings_SetContext(previous);
+}
+
 int main() {
     if (!InitEvents() || !InitWindow("Contract fixture") ||
         !CreateWindowSurface(8, 6, false))
@@ -1212,6 +1229,7 @@ int main() {
     RUN_TEST(test_touch_wake_hold_release_and_reapply);
     RUN_TEST(test_touch_recenter_scope_pulse_and_bindings);
     RUN_TEST(test_touch_recenter_between_gameplay_polls);
+    RUN_TEST(test_touch_gameplay_without_modal_circle);
     EndWindow();
     EndEvents();
     TEST_SUMMARY();
