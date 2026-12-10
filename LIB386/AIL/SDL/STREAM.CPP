@@ -911,6 +911,16 @@ static int ThemePositionAmongMissing(const char *name, const char *musicDir, int
    correspondence unambiguous. The US disc is missing seven themes and presses
    six, because TADPCM1 is not on it at all, so it declines here and falls
    through to the table, which is exactly the disc that table was measured on. */
+class CueTrackStorage {
+    public:
+        CueTrackStorage() : tracks((CueTrack *)malloc(sizeof(CueTrack) * CUE_MAX_TRACKS)) {}
+        ~CueTrackStorage() { free(tracks); }
+        CueTrack *tracks;
+    private:
+        CueTrackStorage(const CueTrackStorage &);
+        CueTrackStorage &operator=(const CueTrackStorage &);
+};
+
 static RedbookOutcome PlayRedbookByPosition(const char *name, S32 startFrame) {
     char musicDir[ADELINE_MAX_PATH];
     int cut = (int)strlen(name) - 1;
@@ -922,7 +932,12 @@ static RedbookOutcome PlayRedbookByPosition(const char *name, S32 startFrame) {
     musicDir[cut + 1] = '\0';
 
     char tocDir[ADELINE_MAX_PATH];
-    CueTrack toc[CUE_MAX_TRACKS];
+    CueTrackStorage storage;
+    CueTrack *toc = storage.tracks;
+    if (!toc) {
+        AIL_Log("SDL AIL: could not allocate CD track table");
+        return REDBOOK_NO_TOC;
+    }
     int n = LoadDiscToc(name, tocDir, sizeof(tocDir), toc, CUE_MAX_TRACKS);
     if (n == 0)
         return REDBOOK_NO_TOC;
@@ -960,7 +975,12 @@ static RedbookOutcome PlayRedbookByNumber(const char *name, S32 startFrame) {
         return REDBOOK_NO_TOC;
 
     char tocDir[ADELINE_MAX_PATH];
-    CueTrack toc[CUE_MAX_TRACKS];
+    CueTrackStorage storage;
+    CueTrack *toc = storage.tracks;
+    if (!toc) {
+        AIL_Log("SDL AIL: could not allocate CD track table");
+        return REDBOOK_NO_TOC;
+    }
     int n = LoadDiscToc(name, tocDir, sizeof(tocDir), toc, CUE_MAX_TRACKS);
     int audioCount = 0;
     for (int i = 0; i < n; i++) {

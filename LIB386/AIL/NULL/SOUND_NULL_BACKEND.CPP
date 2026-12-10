@@ -60,6 +60,7 @@ S32 GetSamplesPausedCount(void) { return 0; }
 #endif
 
 // === STREAM ==================================================================
+#ifndef LBA2_AIL_3DS
 S32 streamVolume = 0;
 
 void OpenStream() {}
@@ -77,3 +78,4 @@ static char streamPathName[ADELINE_MAX_PATH] = "";
 char *StreamName() { return streamPathName; }
 void MusicLogEnable(int enable) { (void)enable; }
 int MusicLogIsEnabled(void) { return 0; }
+#endif

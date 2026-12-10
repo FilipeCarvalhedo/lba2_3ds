@@ -21,6 +21,9 @@ target_include_directories(test_3ds_frame PRIVATE
     ${CMAKE_SOURCE_DIR}/LIB386/PLATFORM/3DS)
 set_target_properties(test_3ds_frame PROPERTIES CXX_STANDARD 11 C_STANDARD 11)
 add_test(NAME test_3ds_frame COMMAND test_3ds_frame)
+add_executable(test_3ds_music_queue test_3ds_music_queue.cpp)
+target_include_directories(test_3ds_music_queue PRIVATE ${CMAKE_SOURCE_DIR}/LIB386/AIL/3DS)
+add_test(NAME test_3ds_music_queue COMMAND test_3ds_music_queue)
 register_host_test(test_3ds_frame)
 
 # Vita's newlib and Linux libc both provide the cookie-stream API.

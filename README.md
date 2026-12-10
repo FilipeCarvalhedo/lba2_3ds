@@ -2,7 +2,7 @@
 
 Este repositorio contem o port experimental para New Nintendo 3DS, baseado no [LBA2 Classic Community](https://github.com/LBALab/lba2-classic-community) no commit `b72e02cef9a3d55d0b1f947fffe59bf6f88af6ae`. Os arquivos do jogo nao estao incluidos: use sua propria copia legal do LBA2 classico.
 
-O jogo iniciou em um New 3DS com Homebrew Launcher, mas a imagem ficou lenta. Existe um build experimental de efeitos sonoros ainda sem confirmacao no aparelho; musica e videos estao desativados. O port nao foi testado ate o fim do jogo.
+O jogo iniciou em um New 3DS com Homebrew Launcher, mas a imagem ficou lenta. Vozes e musica funcionaram no aparelho; o audio continua experimental e videos estao desativados. O port nao foi testado ate o fim do jogo.
 
 ## Arquivos no cartao SD
 
@@ -31,7 +31,7 @@ SD:/
 
 Na copia testada, os HQR, ILE e OBL extraidos e `TWINSEN.BIN`/`TWINSEN.CUE` foram colocados juntos em `SD:/lba2/`. A imagem contem `VIDEO.HQR`; se usar dados extraidos sem a imagem, coloque-o em `SD:/lba2/VIDEO/VIDEO.HQR`. A localizacao inicial exige `LBA2.HQR` extraido, mesmo quando ha uma imagem. Nao inclua arquivos do jogo, imagens de disco, firmware ou saves no Git.
 
-O backend de efeitos usa NDSP e precisa do firmware DSP do proprio aparelho em `SD:/3ds/dspfirm.cdc`; se o NDSP nao iniciar, o jogo permanece silencioso. O build silencioso nao exige DSP. `VOX/` e `MUSIC/` nao sao necessarios para iniciar, e o backend atual nao reproduz musica; nao ha garantia de que vozes funcionem.
+O backend de audio usa NDSP e precisa do firmware DSP do proprio aparelho em `SD:/3ds/dspfirm.cdc`; se o NDSP nao iniciar, o jogo permanece silencioso. O build silencioso nao exige DSP. `VOX/` e `MUSIC/` nao sao necessarios para iniciar: os arquivos tambem podem ser lidos da imagem do CD. O audio dos videos nao esta implementado.
 
 ## Compilar
 

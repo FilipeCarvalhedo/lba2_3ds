@@ -71,7 +71,7 @@ The [platform abstraction layer](PLATFORM_ABSTRACTION.md) is a sibling of AIL, n
 
 ### Experimental Nintendo 3DS output
 
-`PLATFORM_BACKEND=3ds` can select `SOUND_BACKEND=3ds` for sample effects and voices using the existing sample mixer and the libctru NDSP service. It requires the console's DSP firmware to be available to libctru. If NDSP initialization fails, the game continues silently. Music streams, CD audio, and movie audio remain silent; this backend has not yet been validated on hardware. `SOUND_BACKEND=null` remains available for a silent build.
+`PLATFORM_BACKEND=3ds` can select `SOUND_BACKEND=3ds` for sample effects and voices using the existing sample mixer and the libctru NDSP service. It requires the console's DSP firmware to be available to libctru. If NDSP initialization fails, the game continues silently. Voices and music have been heard on hardware; music streams use a separate NDSP channel with the shared bounded decoder. Movie audio remains silent. `SOUND_BACKEND=null` remains available for a silent build.
 
 ### SDL2 and SDL3 output transport
 
