@@ -30,6 +30,7 @@ typedef struct ThreeDSInput {
     uint32_t buttons;
     int16_t circle_x;
     int16_t circle_y;
+    uint32_t virtual_key;
 } ThreeDSInput;
 
 void ThreeDS_Init(void);

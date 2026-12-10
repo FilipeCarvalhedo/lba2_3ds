@@ -1,5 +1,6 @@
 #include "../test_harness.h"
 #include "BRIDGE.H"
+#include "BOTTOM.H"
 
 #include <stdint.h>
 #include <string.h>
@@ -159,10 +160,54 @@ static void test_landscape_pixels_map_to_portrait_framebuffer(void) {
     ASSERT_TRUE(!ThreeDS_CopyToPortraitFramebuffer(landscape, 400 * 3, portrait, 400, 240));
 }
 
+static void test_bottom_screen_hit_regions(void) {
+    ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(-1, 0));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(320, 0));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(0, 240));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_MAP, ThreeDS_BottomHitTest(119, 31));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_INVENTORY, ThreeDS_BottomHitTest(120, 31));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_CONTENT, ThreeDS_BottomHitTest(239, 32));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_NORMAL, ThreeDS_BottomHitTest(240, 59));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_SPORT, ThreeDS_BottomHitTest(319, 60));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_AGGRESSIVE, ThreeDS_BottomHitTest(240, 120));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_DISCREET, ThreeDS_BottomHitTest(319, 239));
+}
+
+static uint32_t bottom_color(const uint8_t *buffer, int x, int y) {
+    size_t offset = ((size_t)x * 240 + (239 - (size_t)y)) * 3;
+    return buffer[offset] | ((uint32_t)buffer[offset + 1] << 8) | ((uint32_t)buffer[offset + 2] << 16);
+}
+
+static void test_bottom_screen_draw(void) {
+    uint8_t buffer[320 * 240 * 3 + 16];
+    uint8_t font[256 * 8] = {};
+    ThreeDSBottomState state = {};
+    memset(buffer, 0xA5, sizeof(buffer));
+    memset(state.items, 255, sizeof(state.items));
+    state.available = true;
+    state.mode = 1;
+    state.hero_x = 10;
+    state.hero_z = 20;
+    state.terrain[20 * 64 + 10] = 1;
+    state.items[0] = 1;
+    ThreeDS_BottomRender(buffer, font, &state, false, -1);
+    ASSERT_EQ_UINT(0x267c70, bottom_color(buffer, 0, 0));
+    ASSERT_EQ_UINT(0x25363b, bottom_color(buffer, 120, 0));
+    ASSERT_EQ_UINT(0xc36a31, bottom_color(buffer, 245, 62));
+    ASSERT_EQ_UINT(0xf5c758, bottom_color(buffer, 54, 166));
+    for (size_t index = 320 * 240 * 3; index < sizeof(buffer); ++index)
+        ASSERT_EQ_UINT(0xA5, buffer[index]);
+    ThreeDS_BottomRender(buffer, font, &state, true, 0);
+    ASSERT_EQ_UINT(0x267c70, bottom_color(buffer, 120, 0));
+    ASSERT_EQ_UINT(0xc36a31, bottom_color(buffer, 4, 36));
+}
+
 int main(void) {
     RUN_TEST(test_letterbox_and_channel_order);
     RUN_TEST(test_overlay_is_applied_before_scaling);
     RUN_TEST(test_rejects_insufficient_pitches);
+    RUN_TEST(test_bottom_screen_hit_regions);
+    RUN_TEST(test_bottom_screen_draw);
     RUN_TEST(test_scaling_matches_reference);
     RUN_TEST(test_landscape_pixels_map_to_portrait_framebuffer);
     TEST_SUMMARY();

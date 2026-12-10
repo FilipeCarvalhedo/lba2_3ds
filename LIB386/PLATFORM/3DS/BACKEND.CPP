@@ -94,9 +94,12 @@ bool NoHeadless() { return Fail("The 3DS backend requires its physical display")
 bool EventsInit() { return Ready(); }
 void EventsPump() {
     ThreeDSInput input;
-    if (ThreeDS_Poll(&input))
+    if (ThreeDS_Poll(&input)) {
         s_input = input;
-    else
+        memset(s_keyboard, 0, sizeof(s_keyboard));
+        if (input.virtual_key < PLATFORM_SCANCODE_COUNT)
+            s_keyboard[input.virtual_key] = input.virtual_key != 0;
+    } else
         s_quitPending = true;
 }
 bool EventsPoll(PlatformEvent *event) {

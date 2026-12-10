@@ -33,6 +33,10 @@ Na copia testada, os HQR, ILE e OBL extraidos e `TWINSEN.BIN`/`TWINSEN.CUE` fora
 
 O backend de audio usa NDSP e precisa do firmware DSP do proprio aparelho em `SD:/3ds/dspfirm.cdc`; se o NDSP nao iniciar, o jogo permanece silencioso. O build silencioso nao exige DSP. `VOX/` e `MUSIC/` nao sao necessarios para iniciar: os arquivos tambem podem ser lidos da imagem do CD. O audio dos videos nao esta implementado.
 
+## Tela inferior experimental
+
+As abas `MAPA` e `INVENTARIO` alternam a area principal da tela inferior; os quatro botoes a direita foram projetados para selecionar os modos usando as teclas configuradas para eles. O minimapa e uma representacao esquematica da grade ou do terreno da cena, com a posicao do personagem, nao o Holomap original. No inventario, tocar em um quadrado deve mostrar o nome do item; o uso dos itens continua no inventario original. O layout e as abas apareceram no aparelho, mas a deteccao da partida ainda precisa ser corrigida e as demais funcoes nao foram confirmadas.
+
 ## Compilar
 
 Requisitos: Rancher Desktop funcionando e acesso a internet para obter a imagem `devkitpro/devkitarm` indicada abaixo e o codigo da libctru. No PowerShell do Windows, abra o terminal da distribuicao `rancher-desktop`:

@@ -144,6 +144,8 @@ target_include_directories(${LBA2_EXECUTABLE_NAME} PRIVATE ${CMAKE_CURRENT_SOURC
 # sys must follow poly. (Transitive deps from 3dext alone order sys before poly and break -m32 links.)
 target_link_libraries(${LBA2_EXECUTABLE_NAME} PRIVATE 3dext 3D ail ani fio obj poly svg sys gpur gly lba2_platform)
 if(PLATFORM_BACKEND STREQUAL "3ds")
+    target_sources(${LBA2_EXECUTABLE_NAME} PRIVATE SIDEPANEL_3DS.CPP)
+    target_include_directories(${LBA2_EXECUTABLE_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/LIB386/PLATFORM/3DS)
     find_program(THREEDS_XTOOL_EXECUTABLE 3dsxtool REQUIRED)
     find_program(THREEDS_SMDHTOOL_EXECUTABLE smdhtool REQUIRED)
     set(THREEDS_SMDH ${CMAKE_CURRENT_BINARY_DIR}/${LBA2_EXECUTABLE_NAME}.smdh)

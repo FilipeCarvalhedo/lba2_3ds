@@ -1,4 +1,5 @@
 #include "BRIDGE.H"
+#include "BOTTOM.H"
 
 #include <3ds.h>
 #ifdef LBA2_3DS_PERF_DIAGNOSTICS
@@ -11,6 +12,36 @@ enum { THREEDS_SCREEN_WIDTH = 400, THREEDS_SCREEN_HEIGHT = 240 };
 static uint32_t *s_argb;
 static size_t s_argb_capacity;
 static uint8_t s_bgr[THREEDS_SCREEN_WIDTH * THREEDS_SCREEN_HEIGHT * 3];
+static ThreeDSBottomProvider s_bottom_provider;
+static ThreeDSBottomKeyProvider s_bottom_keys;
+static ThreeDSBottomState s_bottom_state;
+static bool s_bottom_inventory;
+static int s_bottom_selected = -1;
+static u64 s_bottom_refresh;
+
+void ThreeDS_SetBottomProviders(ThreeDSBottomProvider provider, ThreeDSBottomKeyProvider keys) {
+    s_bottom_provider = provider;
+    s_bottom_keys = keys;
+}
+
+static void UpdateBottom(void) {
+    u16 width, height;
+    u64 now = osGetTime();
+    if (s_bottom_refresh && now - s_bottom_refresh < 250)
+        return;
+    s_bottom_refresh = now;
+    if (s_bottom_provider)
+        s_bottom_provider(&s_bottom_state);
+    if (gfxGetScreenFormat(GFX_BOTTOM) != GSP_BGR8_OES)
+        return;
+    u8 *framebuffer = gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, &width, &height);
+    if (!framebuffer || width != 240 || height != 320)
+        return;
+    ThreeDS_BottomRender(framebuffer, consoleGetDefault()->font.gfx,
+                         &s_bottom_state, s_bottom_inventory, s_bottom_selected);
+    gfxFlushBuffers();
+    gfxScreenSwapBuffers(GFX_BOTTOM, false);
+}
 
 #ifdef LBA2_3DS_PERF_DIAGNOSTICS
 static u64 s_last_present;
@@ -56,7 +87,10 @@ static void RecordTiming(u64 begin, u64 converted, u64 copied, u64 finished,
 }
 #endif
 
-void ThreeDS_Init(void) { gfxInitDefault(); }
+void ThreeDS_Init(void) {
+    gfxInitDefault();
+    gfxSetDoubleBuffering(GFX_BOTTOM, false);
+}
 
 void ThreeDS_Shutdown(void) {
     free(s_argb);
@@ -120,9 +154,32 @@ bool ThreeDS_Poll(ThreeDSInput *input) {
 
     hidScanInput();
     const uint32_t keys = hidKeysHeld();
+    const uint32_t pressed = hidKeysDown();
     circlePosition circle;
     hidCircleRead(&circle);
     input->buttons = 0;
+    input->virtual_key = 0;
+    if (keys & KEY_TOUCH) {
+        touchPosition touch;
+        hidTouchRead(&touch);
+        enum ThreeDSBottomAction action = ThreeDS_BottomHitTest(touch.px, touch.py);
+        if (pressed & KEY_TOUCH) {
+            if (action == THREEDS_BOTTOM_MAP) {
+                s_bottom_inventory = false;
+                s_bottom_refresh = 0;
+            } else if (action == THREEDS_BOTTOM_INVENTORY) {
+                s_bottom_inventory = true;
+                s_bottom_refresh = 0;
+            } else if (action == THREEDS_BOTTOM_CONTENT && s_bottom_inventory &&
+                       touch.px >= 4 && touch.px < 235 && touch.py >= 36 && touch.py < 196) {
+                s_bottom_selected = (touch.py - 36) / 32 * 7 + (touch.px - 4) / 33;
+                s_bottom_refresh = 0;
+            }
+        }
+        if (action >= THREEDS_BOTTOM_NORMAL && action <= THREEDS_BOTTOM_DISCREET &&
+            s_bottom_state.available && s_bottom_keys)
+            input->virtual_key = s_bottom_keys((unsigned)(action - THREEDS_BOTTOM_NORMAL));
+    }
     if (keys & KEY_A) input->buttons |= THREEDS_A;
     if (keys & KEY_B) input->buttons |= THREEDS_B;
     if (keys & KEY_X) input->buttons |= THREEDS_X;
@@ -139,5 +196,6 @@ bool ThreeDS_Poll(ThreeDSInput *input) {
     if (keys & KEY_DRIGHT) input->buttons |= THREEDS_RIGHT;
     input->circle_x = circle.dx;
     input->circle_y = circle.dy;
+    UpdateBottom();
     return true;
 }

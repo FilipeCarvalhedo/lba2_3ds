@@ -20,7 +20,7 @@ if(PLATFORM_BACKEND STREQUAL "3ds")
         message(FATAL_ERROR "Nintendo 3DS does not support x86 ASM, native-host tuning, desktop test executables or the control server.")
     endif()
     add_library(lba2_platform STATIC PLATFORM.CPP NULL/ANDROID.CPP
-        3DS/BACKEND.CPP 3DS/BRIDGE.c 3DS/FRAME.C)
+        3DS/BACKEND.CPP 3DS/BRIDGE.c 3DS/FRAME.C 3DS/BOTTOM.C)
     if(LBA2_3DS_SPEEDUP)
         target_compile_definitions(lba2_platform PRIVATE LBA2_3DS_SPEEDUP=1)
     endif()
