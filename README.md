@@ -58,6 +58,12 @@ docker -H unix:///mnt/wsl/rancher-desktop/run/docker.sock run --rm \
 
 O resultado fica em `out/build/3ds-sfx/SOURCES/lba2cc.3dsx`; com `null`, em `out/build/3ds-silent/SOURCES/lba2cc.3dsx`. O script recompila a libctru 2.7.0 com a pilha da thread GSP aumentada de 4 para 16 KB, como no build que iniciou no aparelho. A mudanca e experimental: a causa do crash anterior nao foi comprovada. A biblioteca e alterada somente no contêiner descartavel, nao na instalacao do SDK.
 
+Para comparar desempenho no New 3DS, passe `3ds standard` ou `3ds fast` ao script no lugar de `3ds`. As builds ficam em `out/build/3ds-perf-standard/` e `out/build/3ds-perf-fast/`. A primeira solicita clock padrao e cache L2 desativado; a segunda solicita clock rapido e L2. A libctru nao informa se a solicitacao foi aplicada, entao configuracoes do sistema ou falhas do servico podem afetar a comparacao.
+
+As duas builds registram medias a cada 300 apresentacoes em `SD:/3ds/lba2cc/user/perf-standard.txt` e `perf-fast.txt`. Compare a mesma cena e duracao nas duas. `frame_us` e o tempo entre apresentacoes; `convert_us` e `copy_us` medem as etapas de imagem; `swap_wait_us` inclui a espera pela sincronizacao vertical, nao apenas trabalho da CPU. Menus, pausas e telas de carregamento tambem entram na medicao. Os arquivos recebem novas linhas, sem apagar medições anteriores.
+
+No teste inicial em um New 3DS, o jogador relatou melhora perceptivel com `fast`. Em 800x480, as janelas registradas mostraram media de conversao de aproximadamente 107 ms no modo padrao e 34 ms no rapido. As sessoes nao sao uma repeticao automatizada da mesma cena; estes numeros identificam um custo relevante, mas nao representam um ganho garantido de FPS.
+
 ## Projeto original
 
 # Little Big Adventure 2 Classic Community

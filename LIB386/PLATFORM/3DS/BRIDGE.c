@@ -1,6 +1,9 @@
 #include "BRIDGE.H"
 
 #include <3ds.h>
+#ifdef LBA2_3DS_PERF_DIAGNOSTICS
+#include <stdio.h>
+#endif
 #include <stdlib.h>
 
 enum { THREEDS_SCREEN_WIDTH = 400, THREEDS_SCREEN_HEIGHT = 240 };
@@ -8,6 +11,50 @@ enum { THREEDS_SCREEN_WIDTH = 400, THREEDS_SCREEN_HEIGHT = 240 };
 static uint32_t *s_argb;
 static size_t s_argb_capacity;
 static uint8_t s_bgr[THREEDS_SCREEN_WIDTH * THREEDS_SCREEN_HEIGHT * 3];
+
+#ifdef LBA2_3DS_PERF_DIAGNOSTICS
+static u64 s_last_present;
+static u64 s_frame_ticks;
+static u64 s_convert_ticks;
+static u64 s_copy_ticks;
+static u64 s_wait_ticks;
+static unsigned s_frames;
+static unsigned s_intervals;
+
+static unsigned long AverageUs(u64 ticks, unsigned count) {
+    return count ? (unsigned long)((ticks * 1000000ULL) / SYSCLOCK_ARM11 / count) : 0;
+}
+
+static void RecordTiming(u64 begin, u64 converted, u64 copied, u64 finished,
+                         uint32_t width, uint32_t height) {
+    if (s_last_present) {
+        s_frame_ticks += begin - s_last_present;
+        ++s_intervals;
+    }
+    s_last_present = begin;
+    s_convert_ticks += converted - begin;
+    s_copy_ticks += copied - converted;
+    s_wait_ticks += finished - copied;
+    if (++s_frames < 300)
+        return;
+#ifdef LBA2_3DS_SPEEDUP
+    const char *path = "sdmc:/3ds/lba2cc/user/perf-fast.txt";
+#else
+    const char *path = "sdmc:/3ds/lba2cc/user/perf-standard.txt";
+#endif
+    FILE *file = fopen(path, "a");
+    if (file) {
+        fprintf(file, "time_ms=%llu frames=%u intervals=%u render=%lux%lu frame_us=%lu convert_us=%lu copy_us=%lu swap_wait_us=%lu\n",
+                (unsigned long long)osGetTime(), s_frames, s_intervals,
+                (unsigned long)width, (unsigned long)height,
+                AverageUs(s_frame_ticks, s_intervals), AverageUs(s_convert_ticks, s_frames),
+                AverageUs(s_copy_ticks, s_frames), AverageUs(s_wait_ticks, s_frames));
+        fclose(file);
+    }
+    s_frame_ticks = s_convert_ticks = s_copy_ticks = s_wait_ticks = 0;
+    s_frames = s_intervals = 0;
+}
+#endif
 
 void ThreeDS_Init(void) { gfxInitDefault(); }
 
@@ -22,6 +69,10 @@ bool ThreeDS_Present(const PlatformFrame *frame) {
     u16 width, height;
     u8 *framebuffer;
     size_t required;
+#ifdef LBA2_3DS_PERF_DIAGNOSTICS
+    const u64 begin = svcGetSystemTick();
+    u64 converted, copied;
+#endif
 
     if (!frame || !frame->width || !frame->height ||
         (size_t)frame->width > SIZE_MAX / sizeof(uint32_t) / frame->height)
@@ -40,6 +91,9 @@ bool ThreeDS_Present(const PlatformFrame *frame) {
                               THREEDS_SCREEN_WIDTH * 3, THREEDS_SCREEN_WIDTH,
                               THREEDS_SCREEN_HEIGHT))
         return false;
+#ifdef LBA2_3DS_PERF_DIAGNOSTICS
+    converted = svcGetSystemTick();
+#endif
 
     framebuffer = gfxGetFramebuffer(GFX_TOP, GFX_LEFT, &width, &height);
     if (!framebuffer || width != THREEDS_SCREEN_HEIGHT || height != THREEDS_SCREEN_WIDTH)
@@ -48,9 +102,15 @@ bool ThreeDS_Present(const PlatformFrame *frame) {
     if (!ThreeDS_CopyToPortraitFramebuffer(s_bgr, THREEDS_SCREEN_WIDTH * 3, framebuffer,
                                             width, height))
         return false;
+#ifdef LBA2_3DS_PERF_DIAGNOSTICS
+    copied = svcGetSystemTick();
+#endif
     gfxFlushBuffers();
     gfxScreenSwapBuffers(GFX_TOP, false);
     gspWaitForVBlank();
+#ifdef LBA2_3DS_PERF_DIAGNOSTICS
+    RecordTiming(begin, converted, copied, svcGetSystemTick(), frame->width, frame->height);
+#endif
     return true;
 }
 

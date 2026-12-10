@@ -48,8 +48,8 @@ void IgnoreFullscreen(bool) {}
 const char *Error() { return s_error; }
 void ClearError() { s_error[0] = '\0'; }
 uint64_t Ticks() { return osGetTime(); }
-uint64_t Counter() { return osGetTime(); }
-uint64_t Frequency() { return 1000; }
+uint64_t Counter() { return svcGetSystemTick(); }
+uint64_t Frequency() { return SYSCLOCK_ARM11; }
 void Delay(uint32_t milliseconds) { svcSleepThread((int64_t)milliseconds * 1000000); }
 uint64_t ThreadId() {
     u32 thread_id = 0;
@@ -62,6 +62,22 @@ void LogOutput(PlatformLogFn, void *) {}
 
 bool SystemInit() {
     if (!s_systemInitialized) {
+#if defined(LBA2_3DS_SPEEDUP) || defined(LBA2_3DS_PERF_DIAGNOSTICS)
+    bool isNew3ds = false;
+    Result modelResult = APT_CheckNew3DS(&isNew3ds);
+    if (R_SUCCEEDED(modelResult) && isNew3ds) {
+#ifdef LBA2_3DS_SPEEDUP
+        osSetSpeedupEnable(true);
+        Platform_Log(PLATFORM_LOG_INFO, "3DS CPU: requested New 3DS speedup and L2 cache");
+#else
+        osSetSpeedupEnable(false);
+        Platform_Log(PLATFORM_LOG_INFO, "3DS CPU: requested standard speed and no L2 cache");
+#endif
+    } else {
+        Platform_Log(PLATFORM_LOG_WARN, "3DS CPU: New 3DS detection failed or unsupported (0x%08lx)",
+             (unsigned long)modelResult);
+    }
+#endif
         ThreeDS_Init();
         s_systemInitialized = true;
     }

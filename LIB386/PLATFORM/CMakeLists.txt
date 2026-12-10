@@ -11,6 +11,8 @@ if(LBA2_ANDROID_EXECUTABLE AND NOT PLATFORM_BACKEND STREQUAL "null")
 endif()
 
 if(PLATFORM_BACKEND STREQUAL "3ds")
+    option(LBA2_3DS_SPEEDUP "Request the New 3DS CPU speedup" OFF)
+    option(LBA2_3DS_PERF_DIAGNOSTICS "Collect 3DS presentation timings" OFF)
     if(NOT SOUND_BACKEND MATCHES "^(null|3ds)$")
         message(FATAL_ERROR "The experimental 3DS backend requires SOUND_BACKEND=null or 3ds.")
     endif()
@@ -19,6 +21,12 @@ if(PLATFORM_BACKEND STREQUAL "3ds")
     endif()
     add_library(lba2_platform STATIC PLATFORM.CPP NULL/ANDROID.CPP
         3DS/BACKEND.CPP 3DS/BRIDGE.c 3DS/FRAME.C)
+    if(LBA2_3DS_SPEEDUP)
+        target_compile_definitions(lba2_platform PRIVATE LBA2_3DS_SPEEDUP=1)
+    endif()
+    if(LBA2_3DS_PERF_DIAGNOSTICS)
+        target_compile_definitions(lba2_platform PRIVATE LBA2_3DS_PERF_DIAGNOSTICS=1)
+    endif()
     target_include_directories(lba2_platform PUBLIC
         ${CMAKE_SOURCE_DIR}/LIB386/H
         ${CMAKE_SOURCE_DIR}/LIB386/PLATFORM/3DS

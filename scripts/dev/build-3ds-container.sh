@@ -13,6 +13,16 @@ case "$sound" in
     *) printf '%s\n' 'Sound backend must be 3ds or null.' >&2; exit 1 ;;
 esac
 
+mode=${2:-off}
+speedup=OFF
+diagnostics=OFF
+case "$mode" in
+    off) ;;
+    standard) build=/src/out/build/3ds-perf-standard; diagnostics=ON ;;
+    fast) build=/src/out/build/3ds-perf-fast; speedup=ON; diagnostics=ON ;;
+    *) printf '%s\n' 'CPU mode must be off, standard or fast.' >&2; exit 1 ;;
+esac
+
 export DEVKITPRO=/opt/devkitpro
 export DEVKITARM=$DEVKITPRO/devkitARM
 work=$(mktemp -d)
@@ -30,6 +40,7 @@ cmake -S /src -B "$build" -G Ninja \
     -DCMAKE_TOOLCHAIN_FILE="$DEVKITPRO/cmake/3DS.cmake" \
     -DPLATFORM_BACKEND=3ds -DSOUND_BACKEND="$sound" -DMVIDEO_BACKEND=null \
     -DENABLE_ASM=OFF -DLBA2_NATIVE_ARCH=OFF -DLBA2_BUILD_TESTS=OFF \
-    -DLBA2_BUILD_ASM_EQUIV_TESTS=OFF -DGPURENDERER=OFF
+    -DLBA2_BUILD_ASM_EQUIV_TESTS=OFF -DGPURENDERER=OFF \
+    -DLBA2_3DS_SPEEDUP="$speedup" -DLBA2_3DS_PERF_DIAGNOSTICS="$diagnostics"
 cmake --build "$build" --parallel 2
 printf 'Package: %s/SOURCES/lba2cc.3dsx\n' "$build"
