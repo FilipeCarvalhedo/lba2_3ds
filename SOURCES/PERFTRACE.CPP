@@ -119,7 +119,7 @@ int Perftrace_SetLogPath(const char *path) {
     if (!s_log)
         return -1;
     perftrace_register_atexit();
-    fprintf(s_log, "# perftrace log: cube tag frame_us scene_us present_us presents\n");
+    fprintf(s_log, "# perftrace log: cube tag frame_us scene_us present_us presents transition_scene_us transition_grid_us transition_objects_us\n");
     return 0;
 }
 
@@ -140,9 +140,12 @@ void Perftrace_FrameEnd(void) {
         out->scene_tag = 0;
 
     if (s_log) {
-        fprintf(s_log, "%ld %s %lu %lu %lu %lu\n", (long)NumCube, tag_name(out->scene_tag),
+        fprintf(s_log, "%ld %s %lu %lu %lu %lu %lu %lu %lu\n", (long)NumCube, tag_name(out->scene_tag),
                 (unsigned long)out->frame_us, (unsigned long)out->phase_us[PERFTRACE_PHASE_SCENE],
-                (unsigned long)out->phase_us[PERFTRACE_PHASE_PRESENT], (unsigned long)s_presents);
+                (unsigned long)out->phase_us[PERFTRACE_PHASE_PRESENT], (unsigned long)s_presents,
+                (unsigned long)out->phase_us[PERFTRACE_PHASE_TRANSITION_SCENE],
+                (unsigned long)out->phase_us[PERFTRACE_PHASE_TRANSITION_GRID],
+                (unsigned long)out->phase_us[PERFTRACE_PHASE_TRANSITION_OBJECTS]);
     }
 
     s_ring_head = (s_ring_head + 1) % PERFTRACE_RING_SIZE;
@@ -340,16 +343,19 @@ int Perftrace_Dump(const char *path, int max_samples) {
     dump_section(f, "Exterior", 2, max_samples);
 
     fprintf(f, "## Per-frame samples (oldest first, microseconds)\n");
-    fprintf(f, "# idx  tag    frame   scene  present\n");
+    fprintf(f, "# idx  tag    frame   scene  present  transition_scene  transition_grid  transition_objects\n");
     int n = s_ring_count;
     int take = (max_samples > 0 && max_samples < n) ? max_samples : n;
     int start = (s_ring_head - take + PERFTRACE_RING_SIZE) % PERFTRACE_RING_SIZE;
     for (int i = 0; i < take; ++i) {
         int idx = (start + i) % PERFTRACE_RING_SIZE;
         const Sample *r = &s_ring[idx];
-        fprintf(f, "%5d  %-4s  %6lu  %6lu  %6lu\n", i, tag_name(r->scene_tag),
+        fprintf(f, "%5d  %-4s  %6lu  %6lu  %6lu  %16lu  %15lu  %18lu\n", i, tag_name(r->scene_tag),
                 (unsigned long)r->frame_us, (unsigned long)r->phase_us[PERFTRACE_PHASE_SCENE],
-                (unsigned long)r->phase_us[PERFTRACE_PHASE_PRESENT]);
+                (unsigned long)r->phase_us[PERFTRACE_PHASE_PRESENT],
+                (unsigned long)r->phase_us[PERFTRACE_PHASE_TRANSITION_SCENE],
+                (unsigned long)r->phase_us[PERFTRACE_PHASE_TRANSITION_GRID],
+                (unsigned long)r->phase_us[PERFTRACE_PHASE_TRANSITION_OBJECTS]);
     }
 
     fclose(f);

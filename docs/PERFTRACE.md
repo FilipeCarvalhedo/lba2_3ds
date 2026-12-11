@@ -53,7 +53,7 @@ perftrace [start | stop | reset | status | dump [path] | autodump [path] | log <
 | `status` | Print a one-line summary to the console scrollback. |
 | `dump [path]` | Write a detailed dump to `path` (default `/tmp/perftrace.txt`). |
 | `autodump [path]` | Arm a dump at process exit. Useful for headless `--exec`-driven captures where you can't type `dump` between the tick loop and exit. |
-| `log <path\|off>` | Write one line per captured frame to `path`, with no ring limit: `cube tag frame_us scene_us present_us presents`. A frame with more than one present is a fade or a wait loop that the game ran inside one frame. Lines are written only while capture is on; the file is closed at exit or by `log off`. For runs longer than the ring, such as a whole attract reel. |
+| `log <path\|off>` | Write one line per captured frame to `path`, with no ring limit: `cube tag frame_us scene_us present_us presents transition_scene_us transition_grid_us transition_objects_us`. The three transition fields measure the scene, grid/tile bank and object initialization phases inside a cube change. A frame with more than one present is a fade or a wait loop that the game ran inside one frame. Lines are written only while capture is on; the file is closed at exit or by `log off`. For runs longer than the ring, such as a whole attract reel. |
 
 The dump is plain text with three sections:
 

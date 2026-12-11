@@ -12,6 +12,7 @@
 #include "SAVEGAME.H"
 #include "SCENEKEEP.H" /* SceneKeep, SCENE_KEEP_MAX: scenes kept as they were left (#538) */
 #include "ZONE_GEOM.H" // ZonePointInBox -- single source of truth for the zone box test
+#include "PERFTRACE.H"
 
 #include <SYSTEM/LOG.H> // cubetrace
 
@@ -1742,7 +1743,9 @@ void ChangeCube() {
     ManageSystem(); // for streaming
 
     // lance usine
+    Perftrace_PhaseBegin(PERFTRACE_PHASE_TRANSITION_SCENE);
     LoadScene(NewCube);
+    Perftrace_PhaseEnd(PERFTRACE_PHASE_TRANSITION_SCENE);
 
     /* CubeMode is only known once the scene header is parsed, and the buffers
        resized here have to be in place before InitGrille fills them below. */
@@ -1761,7 +1764,9 @@ void ChangeCube() {
 
     // load gri
 
+    Perftrace_PhaseBegin(PERFTRACE_PHASE_TRANSITION_GRID);
     PtrInitGrille(NewCube); /*	HQR	*/
+    Perftrace_PhaseEnd(PERFTRACE_PHASE_TRANSITION_GRID);
 
     /* A scene kept as it was left comes back instead of starting afresh:
        its objects are not initialised here, SceneKeep_Resume below puts
@@ -1828,8 +1833,11 @@ void ChangeCube() {
     RestartPerso();
 
     if (!FlagLoadGame) {
-        if (!resume)
+        if (!resume) {
+            Perftrace_PhaseBegin(PERFTRACE_PHASE_TRANSITION_OBJECTS);
             StartInitAllObjs();
+            Perftrace_PhaseEnd(PERFTRACE_PHASE_TRANSITION_OBJECTS);
+        }
 
         if (!FlagDrawHorizon
                     OR CubeMode +
