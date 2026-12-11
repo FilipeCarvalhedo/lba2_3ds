@@ -14,14 +14,17 @@ static size_t s_argb_capacity;
 static uint8_t s_bgr[THREEDS_SCREEN_WIDTH * THREEDS_SCREEN_HEIGHT * 3];
 static ThreeDSBottomProvider s_bottom_provider;
 static ThreeDSBottomKeyProvider s_bottom_keys;
+static ThreeDSBottomItemProvider s_bottom_item;
 static ThreeDSBottomState s_bottom_state;
 static bool s_bottom_inventory;
 static int s_bottom_selected = -1;
 static u64 s_bottom_refresh;
 
-void ThreeDS_SetBottomProviders(ThreeDSBottomProvider provider, ThreeDSBottomKeyProvider keys) {
+void ThreeDS_SetBottomProviders(ThreeDSBottomProvider provider, ThreeDSBottomKeyProvider keys,
+                                ThreeDSBottomItemProvider item) {
     s_bottom_provider = provider;
     s_bottom_keys = keys;
+    s_bottom_item = item;
 }
 
 static void UpdateBottom(void) {
@@ -170,10 +173,14 @@ bool ThreeDS_Poll(ThreeDSInput *input) {
             } else if (action == THREEDS_BOTTOM_INVENTORY) {
                 s_bottom_inventory = true;
                 s_bottom_refresh = 0;
-            } else if (action == THREEDS_BOTTOM_CONTENT && s_bottom_inventory &&
-                       touch.px >= 4 && touch.px < 235 && touch.py >= 36 && touch.py < 196) {
-                s_bottom_selected = (touch.py - 36) / 32 * 7 + (touch.px - 4) / 33;
-                s_bottom_refresh = 0;
+            } else if (action == THREEDS_BOTTOM_CONTENT && s_bottom_inventory) {
+                int slot = ThreeDS_BottomInventorySlot(touch.px, touch.py);
+                if (slot >= 0) {
+                    s_bottom_selected = slot;
+                    if (s_bottom_state.available && s_bottom_item)
+                        s_bottom_item(slot);
+                    s_bottom_refresh = 0;
+                }
             }
         }
         if (action >= THREEDS_BOTTOM_NORMAL && action <= THREEDS_BOTTOM_DISCREET &&

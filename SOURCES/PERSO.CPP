@@ -1194,6 +1194,7 @@ restartloop:
             }
 
             InventoryAction = -1;
+            S32 touchInventorySlot = TouchInput_TakeInventorySlot();
 
             // Console `useitem`: inject a one-frame inventory item-use (as MenuInventory would),
             // before the throttle gate, so it exercises the exact drop/deliver path a real use hits.
@@ -1208,7 +1209,18 @@ restartloop:
                 }
             }
 
-            if ((Input & I_INVENTORY)
+            S32 touchInventoryItem = -1;
+            if (touchInventorySlot >= 0
+                    AND(PtrComportement->Flags & CF_INVENTORY)
+                        AND(ptrobj->Obj.Body.Num != -1)
+                            AND !(ptrobj->WorkFlags & SKATING)
+                                AND(ptrobj->Move == MOVE_MANUAL)) {
+                touchInventoryItem = Inventory_ResolveUsableSlot(touchInventorySlot);
+                if (touchInventoryItem < 0)
+                    PlayErrorSample();
+            }
+
+            if (((Input & I_INVENTORY) OR touchInventoryItem >= 0)
                     AND(PtrComportement->Flags & CF_INVENTORY)
                         AND(ptrobj->Obj.Body.Num != -1)
                             AND !(ptrobj->WorkFlags & SKATING)
@@ -1216,7 +1228,10 @@ restartloop:
                 SaveTimer();
                 StopSpeak();
                 BackupScreen(TRUE);
-                MenuInventory(0);
+                if (touchInventoryItem >= 0)
+                    InventoryAction = touchInventoryItem;
+                else
+                    MenuInventory(0);
 
                 switch (InventoryAction) {
                 case FLAG_HOLOMAP: // holomap

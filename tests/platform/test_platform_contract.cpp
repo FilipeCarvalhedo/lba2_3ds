@@ -1194,6 +1194,20 @@ static void test_touch_recenter_between_gameplay_polls() {
     ResetEvents();
 }
 
+static void test_touch_inventory_slot_queue(void) {
+    TouchOverlay_Init();
+    TouchInput_QueueInventorySlot(3);
+    ASSERT_EQ_INT(-1, TouchInput_TakeInventorySlot());
+    TouchInput_SetGameplay(1);
+    TouchInput_QueueInventorySlot(3);
+    ASSERT_EQ_INT(3, TouchInput_TakeInventorySlot());
+    ASSERT_EQ_INT(-1, TouchInput_TakeInventorySlot());
+    TouchInput_QueueInventorySlot(4);
+    TouchInput_SetGameplay(0);
+    ASSERT_EQ_INT(-1, TouchInput_TakeInventorySlot());
+    TouchOverlay_Shutdown();
+}
+
 static void test_touch_gameplay_without_modal_circle(void) {
     U32 previous = Bindings_GetContext();
     Bindings_SetContext(0);
@@ -1230,6 +1244,7 @@ int main() {
     RUN_TEST(test_touch_recenter_scope_pulse_and_bindings);
     RUN_TEST(test_touch_recenter_between_gameplay_polls);
     RUN_TEST(test_touch_gameplay_without_modal_circle);
+    RUN_TEST(test_touch_inventory_slot_queue);
     EndWindow();
     EndEvents();
     TEST_SUMMARY();

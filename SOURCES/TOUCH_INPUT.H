@@ -74,6 +74,8 @@ void ApplyVirtualKeys(void);
 /* Gameplay eligibility spans rendering; modal entry discards queued taps. */
 void TouchInput_SetGameplay(S32 gameplay);
 S32 TouchInput_IsGameplay(void);
+void TouchInput_QueueInventorySlot(S32 slot);
+S32 TouchInput_TakeInventorySlot(void);
 /* End key injection without discarding taps received during presentation. */
 void TouchInput_EndGameplayPoll(void);
 

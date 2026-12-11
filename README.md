@@ -35,7 +35,7 @@ O backend de audio usa NDSP e precisa do firmware DSP do proprio aparelho em `SD
 
 ## Tela inferior experimental
 
-As abas `MAPA` e `INVENTARIO` alternam a area principal da tela inferior; os quatro botoes a direita foram projetados para selecionar os modos usando as teclas configuradas para eles. O minimapa e uma representacao esquematica da grade ou do terreno da cena, com a posicao do personagem, nao o Holomap original. No inventario, tocar em um quadrado deve mostrar o nome do item; o uso dos itens continua no inventario original. O layout e as abas apareceram no aparelho, mas a deteccao da partida ainda precisa ser corrigida e as demais funcoes nao foram confirmadas.
+As abas `MAPA` e `INVENTARIO` alternam a area principal da tela inferior; os quatro botoes a direita selecionam os modos usando as teclas configuradas para eles. O minimapa e uma representacao esquematica da grade ou do terreno da cena, com a posicao do personagem, nao o Holomap original. No inventario, tocar em um item tenta usa-lo pelas regras do inventario original, incluindo suas restricoes de disponibilidade. A selecao direta e experimental e ainda precisa de teste no aparelho.
 
 ## Compilar
 

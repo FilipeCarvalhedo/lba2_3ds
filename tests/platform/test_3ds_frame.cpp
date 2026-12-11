@@ -171,6 +171,13 @@ static void test_bottom_screen_hit_regions(void) {
     ASSERT_EQ_INT(THREEDS_BOTTOM_SPORT, ThreeDS_BottomHitTest(319, 60));
     ASSERT_EQ_INT(THREEDS_BOTTOM_AGGRESSIVE, ThreeDS_BottomHitTest(240, 120));
     ASSERT_EQ_INT(THREEDS_BOTTOM_DISCREET, ThreeDS_BottomHitTest(319, 239));
+    ASSERT_EQ_INT(0, ThreeDS_BottomInventorySlot(4, 36));
+    ASSERT_EQ_INT(0, ThreeDS_BottomInventorySlot(33, 64));
+    ASSERT_EQ_INT(-1, ThreeDS_BottomInventorySlot(34, 36));
+    ASSERT_EQ_INT(-1, ThreeDS_BottomInventorySlot(4, 65));
+    ASSERT_EQ_INT(7, ThreeDS_BottomInventorySlot(4, 68));
+    ASSERT_EQ_INT(34, ThreeDS_BottomInventorySlot(231, 192));
+    ASSERT_EQ_INT(-1, ThreeDS_BottomInventorySlot(235, 192));
 }
 
 static uint32_t bottom_color(const uint8_t *buffer, int x, int y) {

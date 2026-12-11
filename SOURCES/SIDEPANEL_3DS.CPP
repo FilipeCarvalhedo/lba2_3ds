@@ -53,6 +53,8 @@ static uint32_t GetModeKey(unsigned mode) {
     return 0;
 }
 
+static void QueuePanelItem(int slot) { TouchInput_QueueInventorySlot((S32)slot); }
+
 void ThreeDS_RegisterGamePanel(void) {
-    ThreeDS_SetBottomProviders(ReadPanelState, GetModeKey);
+    ThreeDS_SetBottomProviders(ReadPanelState, GetModeKey, QueuePanelItem);
 }

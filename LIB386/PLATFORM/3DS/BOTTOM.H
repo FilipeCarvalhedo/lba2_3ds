@@ -28,6 +28,16 @@ static inline enum ThreeDSBottomAction ThreeDS_BottomHitTest(int32_t x, int32_t 
     return THREEDS_BOTTOM_CONTENT;
 }
 
+static inline int ThreeDS_BottomInventorySlot(int32_t x, int32_t y) {
+    if (x < 4 || x >= 235 || y < 36 || y >= 196)
+        return -1;
+    x -= 4;
+    y -= 36;
+    if (x % 33 >= 30 || y % 32 >= 29)
+        return -1;
+    return (y / 32) * 7 + x / 33;
+}
+
 typedef struct ThreeDSBottomState {
     bool available;
     int32_t mode;
@@ -39,7 +49,9 @@ typedef struct ThreeDSBottomState {
 
 typedef void (*ThreeDSBottomProvider)(ThreeDSBottomState *state);
 typedef uint32_t (*ThreeDSBottomKeyProvider)(unsigned mode);
-void ThreeDS_SetBottomProviders(ThreeDSBottomProvider provider, ThreeDSBottomKeyProvider keys);
+typedef void (*ThreeDSBottomItemProvider)(int slot);
+void ThreeDS_SetBottomProviders(ThreeDSBottomProvider provider, ThreeDSBottomKeyProvider keys,
+                                ThreeDSBottomItemProvider item);
 void ThreeDS_BottomRender(uint8_t *framebuffer, const uint8_t *font,
                           const ThreeDSBottomState *state, bool inventory, int selected);
 

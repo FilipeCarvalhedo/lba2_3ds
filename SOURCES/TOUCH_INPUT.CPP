@@ -168,6 +168,7 @@ static S32 s_pressed[NUM_TOUCH_BUTTONS];
 static U8 s_virtual_keys[256]; /* virtual key states in 0x80-bit format */
 static S32 s_gameplay = 0;
 static S32 s_gameplayPoll = 0;
+static S32 s_inventorySlot = -1;
 static S32 s_focused = 1;
 static S32 s_recenterPending = 0;
 static U32 s_injectedIndex = 0;
@@ -364,12 +365,24 @@ void TouchInput_SetGameplay(S32 gameplay) {
     s_gameplay = gameplay != 0;
     s_gameplayPoll = s_gameplay;
     if (!s_gameplay) {
+        s_inventorySlot = -1;
         s_recenterPending = 0;
         TouchInput_EndGameplayPoll();
     }
 }
 
 S32 TouchInput_IsGameplay(void) { return s_gameplay; }
+
+void TouchInput_QueueInventorySlot(S32 slot) {
+    if (s_gameplay && slot >= 0)
+        s_inventorySlot = slot;
+}
+
+S32 TouchInput_TakeInventorySlot(void) {
+    S32 slot = s_inventorySlot;
+    s_inventorySlot = -1;
+    return slot;
+}
 
 /* ---------------------------------------------------------------------------
  * Public API

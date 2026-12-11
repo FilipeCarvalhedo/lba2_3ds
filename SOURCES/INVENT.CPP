@@ -517,6 +517,20 @@ void InitTabIndir() //	NEW
         }
     }
 }
+
+S32 Inventory_ResolveUsableSlot(S32 slot) {
+    if (slot < 0 || slot >= MAX_BOX_INVENTORY)
+        return -1;
+    InitTabIndir();
+    U8 item = TabIndir[slot];
+    if (item >= MAX_INVENTORY || (TabInv[item].FlagInv & FLAG_INV_UNUSABLE))
+        return -1;
+#ifdef LBA_EDITOR
+    return ListVarGame[item].Value > 0 ? item : -1;
+#else
+    return ListVarGame[item] > 0 ? item : -1;
+#endif
+}
 /*──────────────────────────────────────────────────────────────────────────*/
 #ifdef DEBUG_TOOLS
 S32 TricheInventory(S32 ret) {

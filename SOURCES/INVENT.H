@@ -73,6 +73,7 @@ extern S32 InvSelect;
 extern void InitInventory(void);
 /*--------------------------------------------------------------------------*/
 extern void InitTabIndir(void);
+extern S32 Inventory_ResolveUsableSlot(S32 slot);
 /*--------------------------------------------------------------------------*/
 extern S32 TricheInventory(S32 ret);
 /*--------------------------------------------------------------------------*/
