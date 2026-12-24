@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SYSTEM/HQRRESS.H>
 
 #define PERFTRACE_RING_SIZE 256
 
@@ -48,6 +49,24 @@ static U64 s_transition_start;
 static U64 s_transition_phase_ticks[3];
 static S32 s_transition_from_cube;
 static S32 s_transition_to_cube;
+static S32 s_transition_object_id;
+static U64 s_transition_object_start;
+static S32 s_transition_slowest_id[3];
+static U64 s_transition_slowest_ticks[3];
+static U64 s_transition_slowest_body_ticks[3];
+static U64 s_transition_slowest_anim_ticks[3];
+static U32 s_transition_slowest_body_calls[3];
+static U32 s_transition_slowest_body_misses[3];
+static U32 s_transition_slowest_anim_calls[3];
+static U32 s_transition_slowest_anim_misses[3];
+static int s_transition_hqr_kind;
+static U64 s_transition_hqr_start;
+static U64 s_transition_body_ticks;
+static U64 s_transition_anim_ticks;
+static U32 s_transition_body_calls;
+static U32 s_transition_body_misses;
+static U32 s_transition_anim_calls;
+static U32 s_transition_anim_misses;
 static U32 s_presents; /* presents in the current frame: more than one means a fade or wait loop */
 
 static U64 perf_now(void) {
@@ -146,8 +165,13 @@ int Perftrace_SetTransitionLogPath(const char *path) {
     if (!s_transition_log)
         return -1;
     perftrace_register_atexit();
-    fprintf(s_transition_log,
-            "# transition log: from_cube to_cube total_us scene_us grid_us objects_us\n");
+    fprintf(s_transition_log, "# transition log: from_cube to_cube total_us scene_us grid_us objects_us "
+                              "obj1 obj1_us obj1_body_us obj1_body_calls obj1_body_misses "
+                              "obj1_anim_us obj1_anim_calls obj1_anim_misses "
+                              "obj2 obj2_us obj2_body_us obj2_body_calls obj2_body_misses "
+                              "obj2_anim_us obj2_anim_calls obj2_anim_misses "
+                              "obj3 obj3_us obj3_body_us obj3_body_calls obj3_body_misses "
+                              "obj3_anim_us obj3_anim_calls obj3_anim_misses\n");
     fflush(s_transition_log);
     return 0;
 }
@@ -158,6 +182,18 @@ void Perftrace_TransitionBegin(S32 from_cube, S32 to_cube) {
     s_transition_from_cube = from_cube;
     s_transition_to_cube = to_cube;
     s_transition_start = perf_now();
+    s_transition_object_start = 0;
+    s_transition_hqr_start = 0;
+    for (int i = 0; i < 3; ++i) {
+        s_transition_slowest_id[i] = -1;
+        s_transition_slowest_ticks[i] = 0;
+        s_transition_slowest_body_ticks[i] = 0;
+        s_transition_slowest_anim_ticks[i] = 0;
+        s_transition_slowest_body_calls[i] = 0;
+        s_transition_slowest_body_misses[i] = 0;
+        s_transition_slowest_anim_calls[i] = 0;
+        s_transition_slowest_anim_misses[i] = 0;
+    }
     memset(s_transition_phase_ticks, 0, sizeof(s_transition_phase_ticks));
 }
 
@@ -165,13 +201,93 @@ void Perftrace_TransitionEnd(void) {
     if (!s_transition_log || !s_transition_start)
         return;
     const U64 total = perf_now() - s_transition_start;
-    fprintf(s_transition_log, "%d %d %lu %lu %lu %lu\n", (int)s_transition_from_cube,
-            (int)s_transition_to_cube, (unsigned long)ticks_to_us(total),
+    fprintf(s_transition_log, "%d %d %lu %lu %lu %lu",
+            (int)s_transition_from_cube, (int)s_transition_to_cube,
+            (unsigned long)ticks_to_us(total),
             (unsigned long)ticks_to_us(s_transition_phase_ticks[0]),
             (unsigned long)ticks_to_us(s_transition_phase_ticks[1]),
             (unsigned long)ticks_to_us(s_transition_phase_ticks[2]));
+    for (int i = 0; i < 3; ++i) {
+        fprintf(s_transition_log, " %d %lu %lu %u %u %lu %u %u",
+                (int)s_transition_slowest_id[i],
+                (unsigned long)ticks_to_us(s_transition_slowest_ticks[i]),
+                (unsigned long)ticks_to_us(s_transition_slowest_body_ticks[i]),
+                (unsigned int)s_transition_slowest_body_calls[i],
+                (unsigned int)s_transition_slowest_body_misses[i],
+                (unsigned long)ticks_to_us(s_transition_slowest_anim_ticks[i]),
+                (unsigned int)s_transition_slowest_anim_calls[i],
+                (unsigned int)s_transition_slowest_anim_misses[i]);
+    }
+    fputc('\n', s_transition_log);
     fflush(s_transition_log);
     s_transition_start = 0;
+}
+
+void Perftrace_TransitionObjectBegin(S32 object_id) {
+    if (!s_transition_log || !s_transition_start)
+        return;
+    s_transition_object_id = object_id;
+    s_transition_object_start = perf_now();
+    s_transition_body_ticks = 0;
+    s_transition_anim_ticks = 0;
+    s_transition_body_calls = 0;
+    s_transition_body_misses = 0;
+    s_transition_anim_calls = 0;
+    s_transition_anim_misses = 0;
+}
+
+void Perftrace_TransitionObjectEnd(void) {
+    if (!s_transition_log || !s_transition_start || !s_transition_object_start)
+        return;
+    const U64 elapsed = perf_now() - s_transition_object_start;
+    for (int i = 0; i < 3; ++i) {
+        if (elapsed <= s_transition_slowest_ticks[i])
+            continue;
+        for (int move = 2; move > i; --move) {
+            s_transition_slowest_ticks[move] = s_transition_slowest_ticks[move - 1];
+            s_transition_slowest_id[move] = s_transition_slowest_id[move - 1];
+            s_transition_slowest_body_ticks[move] = s_transition_slowest_body_ticks[move - 1];
+            s_transition_slowest_anim_ticks[move] = s_transition_slowest_anim_ticks[move - 1];
+            s_transition_slowest_body_calls[move] = s_transition_slowest_body_calls[move - 1];
+            s_transition_slowest_body_misses[move] = s_transition_slowest_body_misses[move - 1];
+            s_transition_slowest_anim_calls[move] = s_transition_slowest_anim_calls[move - 1];
+            s_transition_slowest_anim_misses[move] = s_transition_slowest_anim_misses[move - 1];
+        }
+        s_transition_slowest_ticks[i] = elapsed;
+        s_transition_slowest_id[i] = s_transition_object_id;
+        s_transition_slowest_body_ticks[i] = s_transition_body_ticks;
+        s_transition_slowest_anim_ticks[i] = s_transition_anim_ticks;
+        s_transition_slowest_body_calls[i] = s_transition_body_calls;
+        s_transition_slowest_body_misses[i] = s_transition_body_misses;
+        s_transition_slowest_anim_calls[i] = s_transition_anim_calls;
+        s_transition_slowest_anim_misses[i] = s_transition_anim_misses;
+        break;
+    }
+    s_transition_object_start = 0;
+}
+
+void Perftrace_TransitionObjectHQRBegin(int resource_kind) {
+    if (!s_transition_log || !s_transition_start)
+        return;
+    s_transition_hqr_kind = resource_kind;
+    s_transition_hqr_start = perf_now();
+}
+
+void Perftrace_TransitionObjectHQREnd(void) {
+    if (!s_transition_log || !s_transition_start || !s_transition_hqr_start)
+        return;
+    const U64 elapsed = perf_now() - s_transition_hqr_start;
+    const int miss = HQR_Flag ? 1 : 0;
+    if (s_transition_hqr_kind == PERFTRACE_RESOURCE_BODY) {
+        s_transition_body_ticks += elapsed;
+        s_transition_body_calls++;
+        s_transition_body_misses += miss;
+    } else {
+        s_transition_anim_ticks += elapsed;
+        s_transition_anim_calls++;
+        s_transition_anim_misses += miss;
+    }
+    s_transition_hqr_start = 0;
 }
 
 void Perftrace_FrameEnd(void) {

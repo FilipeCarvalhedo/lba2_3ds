@@ -510,12 +510,18 @@ void InitSysText(void) {
 //▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 /*══════════════════════════════════════════════════════════════════════════*/
 void *GivePtrAnim(S32 index) {
-    return (HQR_Get(HQR_Anims, index));
+    Perftrace_TransitionObjectHQRBegin(PERFTRACE_RESOURCE_ANIM);
+    void *result = HQR_Get(HQR_Anims, index);
+    Perftrace_TransitionObjectHQREnd();
+    return result;
 }
 //▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 /*══════════════════════════════════════════════════════════════════════════*/
 void *GivePtrBody(S32 index) {
-    return (HQR_Get(HQR_Bodys, index));
+    Perftrace_TransitionObjectHQRBegin(PERFTRACE_RESOURCE_BODY);
+    void *result = HQR_Get(HQR_Bodys, index);
+    Perftrace_TransitionObjectHQREnd();
+    return result;
 }
 //▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
@@ -656,13 +662,45 @@ void ForgetMecaPingouinCounter(void) {
     }
 }
 
+void PreloadObjectHQRs(void) {
+    U8 n;
+
+    for (n = 1; n < NbObjets; n++) {
+        T_OBJET *ptrobj = &ListObjet[n];
+
+        if (ptrobj->Flags & SPRITE_3D)
+            continue;
+
+        U8 genbody = ptrobj->GenBody;
+        if (n == NUM_PERSO)
+            genbody = ChoiceHeroBody(genbody);
+
+        S32 body = -1;
+        if (genbody != NO_BODY) {
+            body = SearchBody(genbody, n);
+            if (body == -1)
+                body = SearchBody(GEN_BODY_NORMAL, n);
+            if (body != -1)
+                GivePtrBody(body);
+        }
+
+        S32 anim = SearchAnim(ptrobj->GenAnim, n);
+        if (anim == -1)
+            anim = SearchAnim(GEN_ANIM_RIEN, n);
+        if (anim != -1)
+            GivePtrAnim(anim);
+    }
+}
+
 void StartInitAllObjs() {
     U8 n;
 
     ForgetMecaPingouinCounter();
 
     for (n = 1; n < NbObjets; n++) {
+        Perftrace_TransitionObjectBegin(n);
         StartInitObj(n);
+        Perftrace_TransitionObjectEnd();
     }
 
     RestartMecaPingouin();
@@ -1836,6 +1874,7 @@ void ChangeCube() {
     if (!FlagLoadGame) {
         if (!resume) {
             Perftrace_PhaseBegin(PERFTRACE_PHASE_TRANSITION_OBJECTS);
+            PreloadObjectHQRs();
             StartInitAllObjs();
             Perftrace_PhaseEnd(PERFTRACE_PHASE_TRANSITION_OBJECTS);
         }

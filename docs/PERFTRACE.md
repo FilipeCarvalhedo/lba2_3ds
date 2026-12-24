@@ -59,8 +59,10 @@ perftrace [start | stop | reset | status | dump [path] | autodump [path] | log <
 
 The New 3DS diagnostic build writes `perf-transition.txt` in the user folder
 automatically. It records `from_cube to_cube total_us scene_us grid_us objects_us`
-once per `ChangeCube`, including the scene load, the grid/brick bank and initial
-object setup. It does not write a row for every ordinary frame.
+and the three slowest object IDs with their initialization times, body/animation
+HQR timings, and body/animation cache miss counts once per
+`ChangeCube`, including the scene load, the grid/brick bank and initial object
+setup. It does not write a row for every ordinary frame.
 
 The dump is plain text with three sections:
 

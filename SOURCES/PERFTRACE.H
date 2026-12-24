@@ -41,6 +41,13 @@ void Perftrace_PresentEnd(void);
 int Perftrace_SetTransitionLogPath(const char *path);
 void Perftrace_TransitionBegin(S32 from_cube, S32 to_cube);
 void Perftrace_TransitionEnd(void);
+void Perftrace_TransitionObjectBegin(S32 object_id);
+void Perftrace_TransitionObjectEnd(void);
+void Perftrace_TransitionObjectHQRBegin(int resource_kind);
+void Perftrace_TransitionObjectHQREnd(void);
+
+#define PERFTRACE_RESOURCE_BODY 0
+#define PERFTRACE_RESOURCE_ANIM 1
 
 /* Capture control. */
 void Perftrace_Start(void);
