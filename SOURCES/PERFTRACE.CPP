@@ -43,6 +43,11 @@ static U64 s_total_frames;
 /* Optional per-frame log: one line for every captured frame, so a run longer
    than the ring (a whole attract reel) keeps every sample and its scene. */
 static FILE *s_log;
+static FILE *s_transition_log;
+static U64 s_transition_start;
+static U64 s_transition_phase_ticks[3];
+static S32 s_transition_from_cube;
+static S32 s_transition_to_cube;
 static U32 s_presents; /* presents in the current frame: more than one means a fade or wait loop */
 
 static U64 perf_now(void) {
@@ -61,6 +66,11 @@ void Perftrace_Init(void) {
     s_ring_count = 0;
     s_active = 0;
     memset(s_phase_acc, 0, sizeof(s_phase_acc));
+#ifdef LBA2_3DS_PERF_DIAGNOSTICS
+    Perftrace_Reset();
+    s_active = 1;
+    Perftrace_SetTransitionLogPath("sdmc:/3ds/lba2cc/user/perf-transition.txt");
+#endif
 }
 
 void Perftrace_Start(void) {
@@ -85,6 +95,8 @@ void Perftrace_Reset(void) {
     s_capture_start_ticks = 0;
     s_capture_last_ticks = 0;
     s_total_frames = 0;
+    memset(s_transition_phase_ticks, 0, sizeof(s_transition_phase_ticks));
+    s_transition_start = 0;
 }
 
 void Perftrace_FrameBegin(void) {
@@ -121,6 +133,45 @@ int Perftrace_SetLogPath(const char *path) {
     perftrace_register_atexit();
     fprintf(s_log, "# perftrace log: cube tag frame_us scene_us present_us presents transition_scene_us transition_grid_us transition_objects_us\n");
     return 0;
+}
+
+int Perftrace_SetTransitionLogPath(const char *path) {
+    if (s_transition_log) {
+        fclose(s_transition_log);
+        s_transition_log = NULL;
+    }
+    if (!path || !*path)
+        return 0;
+    s_transition_log = fopen(path, "w");
+    if (!s_transition_log)
+        return -1;
+    perftrace_register_atexit();
+    fprintf(s_transition_log,
+            "# transition log: from_cube to_cube total_us scene_us grid_us objects_us\n");
+    fflush(s_transition_log);
+    return 0;
+}
+
+void Perftrace_TransitionBegin(S32 from_cube, S32 to_cube) {
+    if (!s_transition_log)
+        return;
+    s_transition_from_cube = from_cube;
+    s_transition_to_cube = to_cube;
+    s_transition_start = perf_now();
+    memset(s_transition_phase_ticks, 0, sizeof(s_transition_phase_ticks));
+}
+
+void Perftrace_TransitionEnd(void) {
+    if (!s_transition_log || !s_transition_start)
+        return;
+    const U64 total = perf_now() - s_transition_start;
+    fprintf(s_transition_log, "%d %d %lu %lu %lu %lu\n", (int)s_transition_from_cube,
+            (int)s_transition_to_cube, (unsigned long)ticks_to_us(total),
+            (unsigned long)ticks_to_us(s_transition_phase_ticks[0]),
+            (unsigned long)ticks_to_us(s_transition_phase_ticks[1]),
+            (unsigned long)ticks_to_us(s_transition_phase_ticks[2]));
+    fflush(s_transition_log);
+    s_transition_start = 0;
 }
 
 void Perftrace_FrameEnd(void) {
@@ -171,7 +222,11 @@ void Perftrace_PhaseEnd(int phase) {
         return;
     if (s_phase_start[phase] == 0)
         return;
-    s_phase_acc[phase] += perf_now() - s_phase_start[phase];
+    const U64 elapsed = perf_now() - s_phase_start[phase];
+    s_phase_acc[phase] += elapsed;
+    if (s_transition_log && s_transition_start &&
+        phase >= PERFTRACE_PHASE_TRANSITION_SCENE && phase <= PERFTRACE_PHASE_TRANSITION_OBJECTS)
+        s_transition_phase_ticks[phase - PERFTRACE_PHASE_TRANSITION_SCENE] += elapsed;
     s_phase_start[phase] = 0;
 }
 
@@ -194,6 +249,10 @@ static void perftrace_atexit(void) {
     if (s_log) {
         fclose(s_log);
         s_log = NULL;
+    }
+    if (s_transition_log) {
+        fclose(s_transition_log);
+        s_transition_log = NULL;
     }
     if (s_autodump_path[0] == '\0')
         return;

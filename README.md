@@ -66,6 +66,8 @@ Para comparar desempenho no New 3DS, passe `3ds standard` ou `3ds fast` ao scrip
 
 As duas builds registram medias a cada 300 apresentacoes em `SD:/3ds/lba2cc/user/perf-standard.txt` e `perf-fast.txt`. Compare a mesma cena e duracao nas duas. `frame_us` e o tempo entre apresentacoes; `convert_us` e `copy_us` medem as etapas de imagem; `swap_wait_us` inclui a espera pela sincronizacao vertical, nao apenas trabalho da CPU. Menus, pausas e telas de carregamento tambem entram na medicao. Os arquivos recebem novas linhas, sem apagar medições anteriores.
 
+O build `LBA2 TRANSITION AUTO` grava `SD:/3ds/lba2cc/user/perf-transition.txt` automaticamente, com uma linha por troca: cubos de origem/destino, tempo total e tempos de leitura da cena, grade/tijolos e inicializacao dos objetos. Atravesse algumas portas e zonas de troca, feche o jogo normalmente e leia esse arquivo via FTP. Esta medicao evita escrita por quadro para nao contaminar o proprio stutter.
+
 No teste inicial em um New 3DS, o jogador relatou melhora perceptivel com `fast`. Em 800x480, as janelas registradas mostraram media de conversao de aproximadamente 107 ms no modo padrao e 34 ms no rapido. As sessoes nao sao uma repeticao automatizada da mesma cena; estes numeros identificam um custo relevante, mas nao representam um ganho garantido de FPS.
 
 A escala horizontal usa um avanco inteiro exato em vez de uma divisao de 64 bits por pixel. No teste posterior com o modo rapido, a media de conversao caiu de cerca de 34 ms para 10 ms em 800x480. Os testes comparam os pixels com a formula anterior, incluindo proporcoes e bordas diferentes.

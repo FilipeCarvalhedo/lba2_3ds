@@ -37,6 +37,11 @@ void Perftrace_PhaseEnd(int phase);
 void Perftrace_PresentBegin(void);
 void Perftrace_PresentEnd(void);
 
+/* A bounded transition record for platform diagnostics; writes once per scene change. */
+int Perftrace_SetTransitionLogPath(const char *path);
+void Perftrace_TransitionBegin(S32 from_cube, S32 to_cube);
+void Perftrace_TransitionEnd(void);
+
 /* Capture control. */
 void Perftrace_Start(void);
 void Perftrace_Stop(void);

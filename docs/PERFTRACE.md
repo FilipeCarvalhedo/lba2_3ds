@@ -19,7 +19,9 @@ Companion to [TIMING.md](TIMING.md) (timing semantics) and
 
 What it does **not** do: profile inside functions, attribute cycles to call
 sites, or capture call-graph data. For those use `perf record` / dtrace /
-VTune. Perftrace measures the engine's own per-frame timeline.
+VTune. Perftrace measures the engine's own per-frame timeline. The 3DS
+diagnostic build additionally writes one bounded record per scene transition,
+so profiling itself does not append a line on every rendered frame.
 
 ## What it captures
 
@@ -54,6 +56,11 @@ perftrace [start | stop | reset | status | dump [path] | autodump [path] | log <
 | `dump [path]` | Write a detailed dump to `path` (default `/tmp/perftrace.txt`). |
 | `autodump [path]` | Arm a dump at process exit. Useful for headless `--exec`-driven captures where you can't type `dump` between the tick loop and exit. |
 | `log <path\|off>` | Write one line per captured frame to `path`, with no ring limit: `cube tag frame_us scene_us present_us presents transition_scene_us transition_grid_us transition_objects_us`. The three transition fields measure the scene, grid/tile bank and object initialization phases inside a cube change. A frame with more than one present is a fade or a wait loop that the game ran inside one frame. Lines are written only while capture is on; the file is closed at exit or by `log off`. For runs longer than the ring, such as a whole attract reel. |
+
+The New 3DS diagnostic build writes `perf-transition.txt` in the user folder
+automatically. It records `from_cube to_cube total_us scene_us grid_us objects_us`
+once per `ChangeCube`, including the scene load, the grid/brick bank and initial
+object setup. It does not write a row for every ordinary frame.
 
 The dump is plain text with three sections:
 

@@ -1667,6 +1667,7 @@ void ChangeCube() {
 
     oldcube = NumCube;
     NumCube = NewCube;
+    Perftrace_TransitionBegin(oldcube, NumCube);
 
     // cubetrace: log the cube-to-cube flow as it happens, so a playthrough (or the demo reel)
     // traces out the game's progression map. `-1` old cube is a fresh load/new game.
@@ -1971,6 +1972,7 @@ void ChangeCube() {
     ptrobj->CarryBy = -1;
 
     SceneFreeze_NewScene();
+    Perftrace_TransitionEnd();
 }
 
 /*══════════════════════════════════════════════════════════════════════════*
