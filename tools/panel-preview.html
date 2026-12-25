@@ -374,19 +374,92 @@
       border-radius: 50%;
     }
 
+    .person-marker {
+      position: absolute;
+      width: 14px;
+      height: 16px;
+      z-index: 4;
+      background:
+        linear-gradient(70deg, transparent 39%, #416baa 40% 65%, transparent 66%) 0 6px/6px 6px no-repeat,
+        linear-gradient(-70deg, transparent 39%, #416baa 40% 65%, transparent 66%) 8px 6px/6px 6px no-repeat,
+        linear-gradient(45deg, transparent 38%, #253143 39% 62%, transparent 63%) 3px 10px/5px 6px no-repeat,
+        linear-gradient(-45deg, transparent 38%, #253143 39% 62%, transparent 63%) 7px 10px/5px 6px no-repeat;
+    }
+
+    .person-marker::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 0;
+      width: 5px;
+      height: 5px;
+      border: 1px solid #30251d;
+      border-radius: 50%;
+      background: #f0c181;
+    }
+
+    .person-marker::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 5px;
+      width: 7px;
+      height: 6px;
+      border: 1px solid #26373a;
+      background: #5685cb;
+    }
+
+    .door-marker {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      z-index: 3;
+      border: 1px solid #392e25;
+      border-radius: 4px 4px 0 0;
+      background: #d78a56;
+      box-shadow: inset 2px 0 #f0bb73;
+    }
+
+    .door-marker::after {
+      content: "";
+      position: absolute;
+      right: 1px;
+      top: 7px;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: #392e25;
+    }
+
+    .stair-marker {
+      position: absolute;
+      width: 15px;
+      height: 12px;
+      z-index: 3;
+      background: #84c4cc;
+      clip-path: polygon(0 100%, 0 68%, 34% 68%, 34% 35%, 67% 35%, 67% 0, 100% 0, 100% 100%);
+      filter: drop-shadow(1px 1px 0 #18343a);
+    }
+
     .legend {
       position: absolute;
       right: 5px;
       top: 34px;
-      width: 43px;
+      width: 48px;
       display: grid;
-      gap: 7px;
+      gap: 5px;
       font-size: 7px;
       color: #d6dfd8;
     }
 
     .legend-item { display: flex; gap: 4px; align-items: center; }
     .swatch { width: 7px; height: 7px; border: 1px solid rgba(255,255,255,.18); }
+    .legend .person-marker { position: relative; width: 10px; height: 12px; flex: 0 0 10px; }
+    .legend .person-marker::before { left: 3px; width: 4px; height: 4px; }
+    .legend .person-marker::after { left: 2px; top: 4px; width: 6px; height: 5px; }
+    .legend .door-marker { position: relative; width: 8px; height: 11px; flex: 0 0 8px; }
+    .legend .door-marker::after { top: 5px; }
+    .legend .stair-marker { position: relative; width: 11px; height: 9px; flex: 0 0 11px; }
 
     .coords {
       position: absolute;
@@ -1110,15 +1183,19 @@
           <div class="map-head"><span>ESCENA 42</span><span>TWINES</span></div>
           <div class="map-grid">
             <div class="room"></div>
-            <div class="map-marker" style="left:38px;top:82px"></div>
-            <div class="map-marker" style="left:70px;top:54px"></div>
-            <div class="map-marker" style="left:127px;top:104px"></div>
+            <i class="person-marker" style="left:52px;top:67px" title="Pessoa"></i>
+            <i class="person-marker" style="left:119px;top:70px" title="Pessoa"></i>
+            <i class="door-marker" style="left:37px;top:104px" title="Porta"></i>
+            <i class="stair-marker" style="left:134px;top:116px" title="Escada"></i>
             <div class="hero"></div>
           </div>
           <div class="legend">
             <div class="legend-item"><i class="swatch" style="background:#b4a96f"></i>PISO</div>
             <div class="legend-item"><i class="swatch" style="background:#66806a"></i>CHAO</div>
             <div class="legend-item"><i class="swatch" style="background:#f2cb67"></i>VOCE</div>
+            <div class="legend-item"><i class="person-marker"></i>PESSOA</div>
+            <div class="legend-item"><i class="door-marker"></i>PORTA</div>
+            <div class="legend-item"><i class="stair-marker"></i>ESCADA</div>
           </div>
           <div class="coords">32:18</div>
         </section>
