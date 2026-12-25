@@ -19,6 +19,7 @@ static void ReadPanelState(ThreeDSBottomState *state) {
     state->mode = Comportement;
     state->hero_x = ListObjet[NUM_PERSO].Obj.X < 0 ? -1 : ListObjet[NUM_PERSO].Obj.X / SIZE_BRICK_XZ;
     state->hero_z = ListObjet[NUM_PERSO].Obj.Z < 0 ? -1 : ListObjet[NUM_PERSO].Obj.Z / SIZE_BRICK_XZ;
+    state->hero_beta = ListObjet[NUM_PERSO].Obj.Beta;
     if (CubeMode == CUBE_EXTERIEUR && MapSommetY) {
         for (int z = 0; z < 64; ++z)
             for (int x = 0; x < 64; ++x)

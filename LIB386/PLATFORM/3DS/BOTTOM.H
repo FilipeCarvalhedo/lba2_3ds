@@ -43,6 +43,7 @@ typedef struct ThreeDSBottomState {
     int32_t mode;
     int32_t hero_x;
     int32_t hero_z;
+    int32_t hero_beta;
     uint8_t terrain[64 * 64];
     uint8_t items[35];
 } ThreeDSBottomState;

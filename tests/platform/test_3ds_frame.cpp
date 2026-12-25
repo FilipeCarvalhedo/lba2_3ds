@@ -198,15 +198,15 @@ static void test_bottom_screen_draw(void) {
     state.terrain[20 * 64 + 10] = 1;
     state.items[0] = 1;
     ThreeDS_BottomRender(buffer, font, &state, false, -1);
-    ASSERT_EQ_UINT(0x267c70, bottom_color(buffer, 0, 0));
-    ASSERT_EQ_UINT(0x25363b, bottom_color(buffer, 120, 0));
-    ASSERT_EQ_UINT(0xc36a31, bottom_color(buffer, 245, 62));
-    ASSERT_EQ_UINT(0xf5c758, bottom_color(buffer, 54, 166));
+    ASSERT_EQ_UINT(0x0d1518, bottom_color(buffer, 0, 0));
+    ASSERT_EQ_UINT(0x26373a, bottom_color(buffer, 130, 20));
+    ASSERT_EQ_UINT(0x9abeb2, bottom_color(buffer, 11, 40));
+    ASSERT_EQ_UINT(0x26373a, bottom_color(buffer, 15, 43));
     for (size_t index = 320 * 240 * 3; index < sizeof(buffer); ++index)
         ASSERT_EQ_UINT(0xA5, buffer[index]);
     ThreeDS_BottomRender(buffer, font, &state, true, 0);
-    ASSERT_EQ_UINT(0x267c70, bottom_color(buffer, 120, 0));
-    ASSERT_EQ_UINT(0xc36a31, bottom_color(buffer, 4, 36));
+    ASSERT_EQ_UINT(0x247a72, bottom_color(buffer, 123, 20));
+    ASSERT_EQ_UINT(0xffe0a0, bottom_color(buffer, 11, 43));
 }
 
 int main(void) {
