@@ -164,9 +164,12 @@ static void test_bottom_screen_hit_regions(void) {
     ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(-1, 0));
     ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(320, 0));
     ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(0, 240));
-    ASSERT_EQ_INT(THREEDS_BOTTOM_MAP, ThreeDS_BottomHitTest(119, 31));
-    ASSERT_EQ_INT(THREEDS_BOTTOM_INVENTORY, ThreeDS_BottomHitTest(120, 31));
-    ASSERT_EQ_INT(THREEDS_BOTTOM_CONTENT, ThreeDS_BottomHitTest(239, 32));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_MAP, ThreeDS_BottomHitTest(87, 33));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_INVENTORY, ThreeDS_BottomHitTest(88, 33));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_INVENTORY, ThreeDS_BottomHitTest(175, 33));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(176, 33));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(240, 33));
+    ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(239, 32));
     ASSERT_EQ_INT(THREEDS_BOTTOM_NORMAL, ThreeDS_BottomHitTest(240, 59));
     ASSERT_EQ_INT(THREEDS_BOTTOM_SPORT, ThreeDS_BottomHitTest(319, 60));
     ASSERT_EQ_INT(THREEDS_BOTTOM_AGGRESSIVE, ThreeDS_BottomHitTest(240, 120));
@@ -185,6 +188,15 @@ static uint32_t bottom_color(const uint8_t *buffer, int x, int y) {
     return buffer[offset] | ((uint32_t)buffer[offset + 1] << 8) | ((uint32_t)buffer[offset + 2] << 16);
 }
 
+static int bottom_color_count(const uint8_t *buffer, int x0, int y0, int x1,
+                              int y1, uint32_t color) {
+    int count = 0;
+    for (int y = y0; y < y1; ++y)
+        for (int x = x0; x < x1; ++x)
+            count += bottom_color(buffer, x, y) == color;
+    return count;
+}
+
 static void test_bottom_screen_draw(void) {
     uint8_t buffer[320 * 240 * 3 + 16];
     uint8_t font[256 * 8] = {};
@@ -195,13 +207,29 @@ static void test_bottom_screen_draw(void) {
     state.mode = 1;
     state.hero_x = 10;
     state.hero_z = 20;
+    state.life_points = 192;
+    state.life_max = 255;
+    state.magic_points = 40;
+    state.magic_max = 80;
+    state.clover_count = 1;
+    state.clover_total = 2;
+    state.key_count = 3;
     state.terrain[20 * 64 + 10] = 1;
+    state.map_markers[15 * 64 + 2] = THREEDS_MAP_PERSON;
+    state.map_markers[25 * 64 + 24] = THREEDS_MAP_DOOR;
+    state.map_markers[40 * 64 + 45] = THREEDS_MAP_STAIR;
     state.items[0] = 1;
     ThreeDS_BottomRender(buffer, font, &state, false, -1);
     ASSERT_EQ_UINT(0x0d1518, bottom_color(buffer, 0, 0));
     ASSERT_EQ_UINT(0x26373a, bottom_color(buffer, 130, 20));
     ASSERT_EQ_UINT(0x9abeb2, bottom_color(buffer, 11, 40));
     ASSERT_EQ_UINT(0x26373a, bottom_color(buffer, 15, 43));
+    ASSERT_EQ_UINT(0xe66a55, bottom_color(buffer, 194, 11));
+    ASSERT_EQ_UINT(0xe66a55, bottom_color(buffer, 180, 27));
+    ASSERT_EQ_UINT(0x75b9d8, bottom_color(buffer, 252, 27));
+    ASSERT_TRUE(bottom_color_count(buffer, 11, 40, 183, 198, 0xf0c181) > 0);
+    ASSERT_TRUE(bottom_color_count(buffer, 11, 40, 183, 198, 0xd78a56) > 0);
+    ASSERT_TRUE(bottom_color_count(buffer, 11, 40, 183, 198, 0x84c4cc) > 0);
     for (size_t index = 320 * 240 * 3; index < sizeof(buffer); ++index)
         ASSERT_EQ_UINT(0xA5, buffer[index]);
     ThreeDS_BottomRender(buffer, font, &state, true, 0);

@@ -9,6 +9,12 @@
 
 extern S16 *MapSommetY;
 
+static void SetMapMarker(ThreeDSBottomState *state, S32 x, S32 z, uint8_t marker) {
+    if (x < 0 || z < 0 || x >= 64 || z >= 64)
+        return;
+    state->map_markers[z * 64 + x] |= marker;
+}
+
 static void ReadPanelState(ThreeDSBottomState *state) {
     memset(state, 0, sizeof(*state));
     memset(state->items, 255, sizeof(state->items));
@@ -20,6 +26,19 @@ static void ReadPanelState(ThreeDSBottomState *state) {
     state->hero_x = ListObjet[NUM_PERSO].Obj.X < 0 ? -1 : ListObjet[NUM_PERSO].Obj.X / SIZE_BRICK_XZ;
     state->hero_z = ListObjet[NUM_PERSO].Obj.Z < 0 ? -1 : ListObjet[NUM_PERSO].Obj.Z / SIZE_BRICK_XZ;
     state->hero_beta = ListObjet[NUM_PERSO].Obj.Beta;
+    S16 life = ListObjet[NUM_PERSO].LifePoint;
+    if (life < 0) life = 0;
+    if (life > MAX_LIFE_POINTS) life = MAX_LIFE_POINTS;
+    state->life_points = (uint8_t)life;
+    state->life_max = MAX_LIFE_POINTS;
+    state->magic_points = MagicPoint;
+    state->magic_max = (uint8_t)(MagicLevel * 20);
+    S16 clovers = ListVarGame[FLAG_CLOVER];
+    if (clovers < 0) clovers = 0;
+    if (clovers > NbCloverBox) clovers = NbCloverBox;
+    state->clover_count = (uint8_t)clovers;
+    state->clover_total = (uint8_t)NbCloverBox;
+    state->key_count = NbLittleKeys;
     if (CubeMode == CUBE_EXTERIEUR && MapSommetY) {
         for (int z = 0; z < 64; ++z)
             for (int x = 0; x < 64; ++x)
@@ -33,6 +52,41 @@ static void ReadPanelState(ThreeDSBottomState *state) {
                 unsigned offset = (unsigned)(z * 3200 + x * 50 + level * 2);
                 state->terrain[z * 64 + x] = (BufCube[offset] || BufCube[offset + 1]) ? 2 : 1;
             }
+        }
+    }
+    enum { SCENE_ZONE_LADDER = 6 };
+    for (S32 zone = 0; zone < NbZones; ++zone) {
+        const T_ZONE *entry = &ListZone[zone];
+        if (entry->Type != SCENE_ZONE_LADDER)
+            continue;
+        S32 world_x = entry->X0 + (entry->X1 - entry->X0) / 2;
+        S32 world_z = entry->Z0 + (entry->Z1 - entry->Z0) / 2;
+        SetMapMarker(state, world_x / SIZE_BRICK_XZ,
+                     world_z / SIZE_BRICK_XZ, THREEDS_MAP_STAIR);
+    }
+    for (S32 object = 1; object < NbObjets && object < MAX_OBJETS; ++object) {
+        const T_OBJET *entry = &ListObjet[object];
+        S32 x = entry->Obj.X / SIZE_BRICK_XZ;
+        S32 z = entry->Obj.Z / SIZE_BRICK_XZ;
+        if (entry->Obj.X < 0 || entry->Obj.Z < 0 || x >= 64 || z >= 64)
+            continue;
+        if ((entry->Flags & (SPRITE_3D | SPRITE_CLIP)) ==
+            (SPRITE_3D | SPRITE_CLIP)) {
+            SetMapMarker(state, x, z, THREEDS_MAP_DOOR);
+            continue;
+        }
+        if (!entry->PtrLife || entry->LifePoint <= 0)
+            continue;
+        switch (entry->Move) {
+        case MOVE_FOLLOW:
+        case MOVE_TRACK:
+        case MOVE_FOLLOW_2:
+        case MOVE_TRACK_ATTACK:
+        case MOVE_PINGOUIN:
+            SetMapMarker(state, x, z, THREEDS_MAP_PERSON);
+            break;
+        default:
+            break;
         }
     }
     for (int item = 0; item < MAX_INVENTORY; ++item) {
