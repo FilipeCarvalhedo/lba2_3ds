@@ -91,8 +91,13 @@ static void ReadPanelState(ThreeDSBottomState *state) {
     }
     for (int item = 0; item < MAX_INVENTORY; ++item) {
         int slot = TabInv[item].Box;
-        if (ListVarGame[item] > 0 && slot >= 0 && slot < MAX_BOX_INVENTORY)
+        if (ListVarGame[item] > 0 && slot >= 0 && slot < MAX_BOX_INVENTORY) {
             state->items[slot] = (uint8_t)item;
+            S16 variant = TabInv[item].IdObj3D;
+            if (variant < 0) variant = 0;
+            if (variant > 255) variant = 255;
+            state->item_variants[slot] = (uint8_t)variant;
+        }
     }
 }
 

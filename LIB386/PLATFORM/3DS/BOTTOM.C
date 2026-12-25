@@ -1,5 +1,6 @@
 #include "BOTTOM.H"
 #include "BOTTOM_ICONS.H"
+#include "BOTTOM_ITEM_ICONS.H"
 
 #include <stddef.h>
 #include <stdio.h>
@@ -267,7 +268,24 @@ static const char *const itemNames[40] = {
 };
 
 static void DrawItemIcon(uint8_t *buffer, int cx, int cy, uint8_t item,
-                         bool selected) {
+                         uint8_t variant, bool selected) {
+    if (item < 40) {
+        int icon = ThreeDSBottomItemSlots[item];
+        if (item == 1 && variant > 0)
+            icon = variant == 1 ? 35 : 36;
+        if (icon >= 0) {
+            int left = cx - 9;
+            int top = cy - 9;
+            for (int y = 0; y < 18; ++y) {
+                for (int x = 0; x < 18; ++x) {
+                    uint32_t pixel = ThreeDSBottomItemIcons[icon][y][x];
+                    if (pixel >> 24)
+                        Pixel(buffer, left + x, top + y, pixel & 0x00ffffff);
+                }
+            }
+            return;
+        }
+    }
     uint32_t base = selected ? 0xffc86b : 0x82cbc1;
     uint32_t gold = 0xf5c758;
     uint32_t ink = 0x102027;
@@ -550,7 +568,8 @@ void ThreeDS_BottomRender(uint8_t *buffer, const uint8_t *font,
               is_selected ? 0xffe0a0 :
               item == 255 ? 0x40575a : 0x66827e);
         if (item < 40)
-            DrawItemIcon(buffer, x + 13, y + 13, item, is_selected);
+            DrawItemIcon(buffer, x + 13, y + 13, item,
+                         state->item_variants[slot], is_selected);
     }
 
     RoundedRect(buffer, 7, 207, 228, 28, 7, 0x0d171b);
@@ -558,7 +577,7 @@ void ThreeDS_BottomRender(uint8_t *buffer, const uint8_t *font,
     if (selected >= 0 && selected < 35 && state->items[selected] < 40) {
         uint8_t item = state->items[selected];
         RoundedRect(buffer, 12, 211, 20, 20, 5, 0x304348);
-        DrawItemIcon(buffer, 22, 221, item, true);
+        DrawItemIcon(buffer, 22, 221, item, state->item_variants[selected], true);
         Text(buffer, font, 41, 217, itemNames[item], 0xfff3d1);
     } else {
         Text(buffer, font, 41, 217, "SELECIONE UM ITEM", 0x91a8a2);

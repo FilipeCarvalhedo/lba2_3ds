@@ -1,6 +1,7 @@
 #include "../test_harness.h"
 #include "BRIDGE.H"
 #include "BOTTOM.H"
+#include "BOTTOM_ITEM_ICONS.H"
 
 #include <stdint.h>
 #include <string.h>
@@ -235,6 +236,12 @@ static void test_bottom_screen_draw(void) {
     ThreeDS_BottomRender(buffer, font, &state, true, 0);
     ASSERT_EQ_UINT(0x247a72, bottom_color(buffer, 123, 20));
     ASSERT_EQ_UINT(0xffe0a0, bottom_color(buffer, 11, 43));
+    ASSERT_EQ_UINT(ThreeDSBottomItemIcons[0][9][9] & 0x00ffffff,
+                   bottom_color(buffer, 23, 55));
+    state.item_variants[0] = 1;
+    ThreeDS_BottomRender(buffer, font, &state, true, 0);
+    ASSERT_EQ_UINT(ThreeDSBottomItemIcons[35][9][9] & 0x00ffffff,
+                   bottom_color(buffer, 23, 55));
 }
 
 int main(void) {

@@ -65,6 +65,7 @@ typedef struct ThreeDSBottomState {
     uint8_t terrain[64 * 64];
     uint8_t map_markers[64 * 64];
     uint8_t items[35];
+    uint8_t item_variants[35];
 } ThreeDSBottomState;
 
 typedef void (*ThreeDSBottomProvider)(ThreeDSBottomState *state);
