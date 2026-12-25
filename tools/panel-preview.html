@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LBA2 3DS Panel Preview</title>
+  <style>
+    :root {
+      --ink: #0e171a;
+      --panel: #17262b;
+      --panel-2: #1e3237;
+      --line: #75aaa3;
+      --line-bright: #bfe1d7;
+      --cream: #fff1c8;
+      --gold: #edba53;
+      --orange: #c96d37;
+      --blue: #51b6c0;
+      --muted: #91aaa5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(245, 198, 88, .09), transparent 24rem),
+        linear-gradient(145deg, #161d20 0%, #0a1012 100%);
+      color: var(--cream);
+      font-family: "Courier New", monospace;
+    }
+
+    .stage {
+      width: min(960px, calc(100vw - 32px));
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .device {
+      width: 320px;
+      height: 240px;
+      position: relative;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+        var(--ink);
+      border: 2px solid #4f6768;
+      box-shadow:
+        0 22px 60px rgba(0,0,0,.48),
+        inset 0 0 0 2px #1a292c;
+      image-rendering: pixelated;
+    }
+
+    .topbar {
+      height: 34px;
+      display: grid;
+      grid-template-columns: 112px 112px 96px;
+      border-bottom: 1px solid #587a77;
+      background: #10191c;
+    }
+
+    .tab {
+      border: 0;
+      border-right: 1px solid #5a7773;
+      background: #26383a;
+      color: #dbe7df;
+      font: 700 12px "Courier New", monospace;
+      letter-spacing: 0;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: #2c8f86;
+      color: #fff7dc;
+      box-shadow: inset 0 -3px 0 #87c7b8;
+    }
+
+    .modes {
+      position: absolute;
+      right: 0;
+      top: 34px;
+      width: 84px;
+      height: 206px;
+      display: grid;
+      grid-template-rows: repeat(4, 51.5px);
+      z-index: 6;
+    }
+
+    .mode {
+      position: relative;
+      border: 0;
+      border-left: 1px solid #587a77;
+      border-bottom: 1px solid #587a77;
+      background: #26383a;
+      color: #dbe7df;
+      font: 700 8px "Courier New", monospace;
+      cursor: pointer;
+      text-align: center;
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    .mode.active {
+      background: #bd6a38;
+      color: #fff6d8;
+      box-shadow: inset 3px 0 0 #ffdc91;
+    }
+
+    .mode-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      color: #c7d8ce;
+    }
+
+    .mode-icon svg {
+      display: block;
+      width: 26px;
+      height: 27px;
+      overflow: visible;
+    }
+
+    .mode[data-mode="1"] .mode-icon img {
+      width: 36px;
+      height: 36px;
+    }
+
+    .mode-icon img {
+      display: block;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .mode.active .mode-icon { color: #fff0bd; }
+
+    .mode-label {
+      position: absolute;
+      left: 0;
+      bottom: 4px;
+      width: 100%;
+      text-align: center;
+      font-size: 8px;
+      line-height: 9px;
+    }
+
+    .content {
+      position: absolute;
+      left: 8px;
+      top: 40px;
+      width: 228px;
+      height: 192px;
+    }
+
+    .map-panel, .inventory-panel {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border: 1px solid #78a99f;
+      background: #17262b;
+      box-shadow: 0 5px 0 rgba(5, 10, 12, .8), inset 0 0 0 2px #0d1719;
+    }
+
+    .map-panel.active, .inventory-panel.active { display: block; }
+
+    .map-head {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      color: #bdcfc7;
+      font-size: 8px;
+      border-bottom: 1px solid #46645f;
+      background: #203237;
+    }
+
+    .map-grid {
+      position: absolute;
+      left: 8px;
+      top: 31px;
+      width: 166px;
+      height: 152px;
+      overflow: hidden;
+      border: 2px solid #8bb8ac;
+      background:
+        linear-gradient(30deg, transparent 49.5%, rgba(190,215,201,.12) 50%, transparent 50.5%),
+        linear-gradient(150deg, transparent 49.5%, rgba(190,215,201,.12) 50%, transparent 50.5%),
+        #66806a;
+      background-size: 12px 12px;
+      box-shadow: inset 0 0 30px rgba(20, 42, 38, .65);
+    }
+
+    .room {
+      position: absolute;
+      width: 112px;
+      height: 78px;
+      left: 27px;
+      top: 52px;
+      border: 3px solid #c1ba86;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0/12px 12px,
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0/12px 12px,
+        #b4a96f;
+      transform: rotate(-8deg);
+      box-shadow: 7px 8px 0 rgba(39, 57, 52, .55);
+    }
+
+    .room::after {
+      content: "";
+      position: absolute;
+      left: 20px;
+      bottom: -16px;
+      width: 70px;
+      height: 15px;
+      background: #5d7567;
+      clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+    }
+
+    .hero {
+      position: absolute;
+      left: 94px;
+      top: 98px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #6b4022;
+      border-radius: 50%;
+      background: #f2cb67;
+      z-index: 4;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      left: 3px;
+      top: -10px;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 10px solid #f9edb3;
+    }
+
+    .map-marker {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #df6c4a;
+      border: 1px solid #4d2d25;
+      border-radius: 50%;
+    }
+
+    .legend {
+      position: absolute;
+      right: 5px;
+      top: 34px;
+      width: 43px;
+      display: grid;
+      gap: 7px;
+      font-size: 7px;
+      color: #d6dfd8;
+    }
+
+    .legend-item { display: flex; gap: 4px; align-items: center; }
+    .swatch { width: 7px; height: 7px; border: 1px solid rgba(255,255,255,.18); }
+
+    .coords {
+      position: absolute;
+      right: 5px;
+      bottom: 6px;
+      color: #bacbc4;
+      font-size: 8px;
+    }
+
+    .inventory-grid {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      width: 212px;
+      height: 150px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .slot {
+      position: relative;
+      border: 1px solid #6a8984;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.035), transparent 55%),
+        #26383a;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px #17272a;
+    }
+
+    .slot.selected {
+      border: 2px solid #f2c46e;
+      background: #315159;
+      box-shadow: 0 0 10px rgba(242,196,110,.18), inset 0 0 0 1px #18343a;
+    }
+
+    .slot.empty { background: #1b2a2d; }
+
+    .item-icon {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .slot[data-item="orb"] .item-icon {
+      border: 2px solid #70c0d5;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff8ba 0 12%, #edb94f 30%, #9d642d 70%);
+      box-shadow: 0 0 7px rgba(237,185,79,.24);
+    }
+
+    .slot[data-magic="green"] .item-icon {
+      border-color: #93daa0;
+      background: radial-gradient(circle at 35% 30%, #edffe7 0 12%, #65c96c 32%, #315d42 72%);
+      box-shadow: 0 0 7px rgba(101,201,108,.24);
+    }
+
+    .slot[data-magic="red"] .item-icon {
+      border-color: #eca69e;
+      background: radial-gradient(circle at 35% 30%, #ffe0d8 0 12%, #d84c43 32%, #743128 72%);
+      box-shadow: 0 0 7px rgba(216,76,67,.24);
+    }
+
+    .slot[data-item="sword"] .item-icon {
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot[data-item="sword"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="key"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="key"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+
+    .slot[data-item="ring"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot[data-item="ring"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="shield"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="shield"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="holomap"] .item-icon {
+      width: 17px;
+      height: 13px;
+      border: 2px solid #d7e8df;
+      border-radius: 2px;
+      background:
+        radial-gradient(ellipse at 32% 38%, #76b486 0 18%, transparent 19%),
+        radial-gradient(ellipse at 72% 68%, #6cae84 0 20%, transparent 21%),
+        linear-gradient(135deg, #b7c89a 0 48%, #8daaa0 49% 52%, #b7c89a 53%);
+      box-shadow: 3px 3px 0 #315159;
+    }
+
+    .slot[data-item="holomap"] .item-icon::before {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 1px;
+      left: 3px;
+      top: 6px;
+      background: #efe1a3;
+      transform: rotate(-24deg);
+    }
+
+    .slot[data-item="holomap"] .item-icon::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      right: 1px;
+      top: 1px;
+      background: #d95d4a;
+      clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%);
+    }
+
+    .slot[data-item="vision"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="vision"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="radio"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="radio"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+
+    .slot[data-item="pickaxe"] .item-icon {
+      width: 3px;
+      height: 14px;
+      background: #d3ddc9;
+      border: 0;
+      transform: translate(-50%, -50%) rotate(42deg);
+    }
+
+    .slot[data-item="blowgun"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      transform: translate(-50%, -50%) !important;
+    }
+
+    .slot[data-item="blowgun"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="dart"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    .slot[data-item="dart"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      transform: translate(-50%, -50%);
+    }
+
+    .slot[data-item="dart"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="gems"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="gems"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="sendell"] .item-icon {
+      border: 2px solid #75b8ff;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e6fbff 0 8%, #55b3d3 32%, #31558a 75%);
+    }
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="medal"] .item-icon {
+      width: 18px;
+      height: 18px;
+      left: calc(50% - 4px) !important;
+      top: calc(50% - 4px) !important;
+      transform: none !important;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot[data-item="medal"] .item-icon svg {
+      transform: translate(-2px, -2px);
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="tunic"] .item-icon {
+      width: 15px;
+      height: 17px;
+      border: 0;
+      border-radius: 2px 2px 5px 5px;
+      background: #4f89a8;
+      clip-path: polygon(28% 0, 72% 0, 100% 25%, 86% 42%, 78% 100%, 22% 100%, 14% 42%, 0 25%);
+      box-shadow: 0 0 0 1px #b7dde0;
+    }
+
+    .slot[data-item="tunic"] .item-icon::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: -1px;
+      width: 5px;
+      height: 5px;
+      background: #dcecf0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .slot[data-item="tunic"] .item-icon::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 8px;
+      width: 9px;
+      height: 3px;
+      background: #edb94f;
+      border-radius: 1px;
+    }
+
+    .slot[data-item="glove"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="glove"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="umbrella"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot[data-item="umbrella"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="steering"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot[data-item="steering"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="money"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="money"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="pearl"] .item-icon {
+      border: 2px solid #9baab0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #eff7f7 0 10%, #b7c5c8 38%, #6f7d82 78%);
+      box-shadow: 0 0 4px rgba(200, 224, 226, .22);
+    }
+
+    .slot[data-item="shell"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="shell"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="pirate"] .item-icon {
+      border: 2px solid #82b8ad;
+      border-radius: 4px;
+      background: #35646a;
+    }
+
+    .slot[data-item="protopack"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="protopack"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="gazogem"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="gazogem"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .slot[data-item="gazogem"] .item-icon::before,
+    .slot[data-item="gazogem"] .item-icon::after {
+      content: none;
+      display: none;
+    }
+
+    .slot[data-item="pirate"] .item-icon::before {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 9px;
+      left: 2px;
+      top: -5px;
+      background: #99d38e;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .slot[data-item="ticket"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="ticket"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="flower"] .item-icon,
+    .slot[data-item="translator"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="diploma"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="flower"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot[data-item="flower"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="slate"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="slate"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="translator"] .item-icon {
+      background: #50665f;
+      border-color: #a6b5a0;
+    }
+
+    .slot[data-item="letter"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="letter"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="penguin"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="penguin"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="song"] .item-icon {
+      border: 2px solid #74c7a2;
+      border-radius: 50%;
+      background: #386d50;
+    }
+
+    .slot[data-item="acid"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="acid"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="song"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    .slot[data-item="song"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .slot[data-item="pistol"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .slot[data-item="pistol"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="ring"] .item-icon {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .slot[data-item="ring"] .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .slot[data-item="pickaxe"] .item-icon::before {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 3px;
+      left: -5px;
+      top: -4px;
+      background: #edbd58;
+      transform: rotate(-42deg);
+    }
+
+    .slot[data-item="umbrella"] .item-icon {
+      box-shadow: 0 2px 0 #d3b46a;
+    }
+
+    .item-footer {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 7px;
+      height: 21px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid #78a99f;
+      background: #0d1719;
+      color: #fff1c8;
+      font-size: 9px;
+      padding: 0 7px;
+    }
+
+    .item-footer-dot {
+      width: 10px;
+      height: 10px;
+      border: 1px solid #78a99f;
+      transform: rotate(45deg);
+      background: #61a6b2;
+    }
+
+    .controls {
+      width: 100%;
+      color: #dde7e1;
+    }
+
+    .controls h1 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #fff1c8;
+    }
+
+    .controls p {
+      max-width: 480px;
+      color: #aab9b3;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .swatches { display: flex; gap: 8px; margin: 16px 0; }
+    .swatch-chip { width: 44px; height: 44px; border: 1px solid #5e7774; }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions button {
+      min-height: 36px;
+      border: 1px solid #66857f;
+      background: #1b292b;
+      color: #edf3eb;
+      font: 700 12px "Courier New", monospace;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    .actions button:hover { background: #2a4547; }
+
+    @media (max-width: 760px) {
+      .stage { grid-template-columns: 1fr; justify-items: center; }
+      .controls { text-align: center; }
+      .controls p { margin-inline: auto; }
+      .swatches, .actions { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="device" aria-label="Prévia da tela inferior 320 por 240">
+      <div class="topbar">
+        <button class="tab active" data-tab="map">MAPA</button>
+        <button class="tab" data-tab="inventory">INVENTARIO</button>
+        <div></div>
+      </div>
+
+      <div class="content">
+        <section class="map-panel active" id="mapPanel">
+          <div class="map-head"><span>ESCENA 42</span><span>TWINES</span></div>
+          <div class="map-grid">
+            <div class="room"></div>
+            <div class="map-marker" style="left:38px;top:82px"></div>
+            <div class="map-marker" style="left:70px;top:54px"></div>
+            <div class="map-marker" style="left:127px;top:104px"></div>
+            <div class="hero"></div>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><i class="swatch" style="background:#b4a96f"></i>PISO</div>
+            <div class="legend-item"><i class="swatch" style="background:#66806a"></i>CHAO</div>
+            <div class="legend-item"><i class="swatch" style="background:#f2cb67"></i>VOCE</div>
+          </div>
+          <div class="coords">32:18</div>
+        </section>
+
+        <section class="inventory-panel" id="inventoryPanel">
+          <div class="inventory-grid" id="inventoryGrid"></div>
+          <div class="item-footer"><i class="item-footer-dot"></i><span id="itemName">BOLA MAGICA</span></div>
+        </section>
+      </div>
+
+      <div class="modes">
+        <button class="mode active" data-mode="0" aria-label="Normal"><i class="mode-icon"><img src="action-normal.png" alt=""></i></button>
+        <button class="mode" data-mode="1" aria-label="Correr"><i class="mode-icon"><img src="action-run.png" alt=""></i></button>
+        <button class="mode" data-mode="2" aria-label="Agressivo"><i class="mode-icon"><img src="action-aggressive.png" alt=""></i></button>
+        <button class="mode" data-mode="3" aria-label="Discreto"><i class="mode-icon"><img src="action-discrete.png" alt=""></i></button>
+      </div>
+    </section>
+
+    <aside class="controls">
+      <h1>Prévia da tela inferior</h1>
+      <p>Use os modos acima para alternar o visual do painel. A grade, os ícones e as abas podem ser ajustados aqui antes da próxima build.</p>
+      <div class="swatches" aria-label="Paleta">
+        <div class="swatch-chip" style="background:#10181c"></div>
+        <div class="swatch-chip" style="background:#26383a"></div>
+        <div class="swatch-chip" style="background:#78a99f"></div>
+        <div class="swatch-chip" style="background:#c96d37"></div>
+        <div class="swatch-chip" style="background:#edba53"></div>
+      </div>
+      <div class="actions" id="magicVariants">
+        <button data-magic="yellow">BOLA AMARELA</button>
+        <button data-magic="green">BOLA VERDE</button>
+        <button data-magic="red">BOLA VERMELHA</button>
+      </div>
+      <div class="actions">
+        <button id="resetView">RESETAR PREVIEW</button>
+        <button id="mapView">MOSTRAR MAPA</button>
+        <button id="inventoryView">MOSTRAR INVENTARIO</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const tabs = [...document.querySelectorAll('.tab')];
+    const mapPanel = document.getElementById('mapPanel');
+    const inventoryPanel = document.getElementById('inventoryPanel');
+
+    function showView(view) {
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === view));
+      mapPanel.classList.toggle('active', view === 'map');
+      inventoryPanel.classList.toggle('active', view === 'inventory');
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => showView(tab.dataset.tab)));
+    document.getElementById('mapView').addEventListener('click', () => showView('map'));
+    document.getElementById('inventoryView').addEventListener('click', () => showView('inventory'));
+
+    document.querySelectorAll('.mode').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.mode').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+      });
+    });
+
+    const slotItems = [
+      ['orb', 'BOLA MAGICA'],
+      ['tunic', 'TUNICA'],
+      ['holomap', 'HOLOMAPA'],
+      ['song', 'CANCAO'],
+      ['gazogem', 'GAZOGEM'],
+      ['dart', 'DARDOS'],
+      ['sendell', 'BOLA SENDELL'],
+      ['protopack', 'PROTOPACK'],
+      ['ticket', 'TARTA DE LUCIA'],
+      ['medal', 'MEDALHA'],
+      ['blowgun', 'SARBACANE'],
+      ['ring', 'ANEL DE TROVAO'],
+      ['radio', 'RADIO'],
+      ['flower', 'FLOR'],
+      ['umbrella', 'GUARDA-CHUVA'],
+      ['shell', 'CONCHA'],
+      ['shield', 'PROTECAO'],
+      ['steering', 'TRADUTOR'],
+      ['gems', 'GEMAS'],
+      ['vision', 'VISIONNEUSE'],
+      ['glove', 'LUVA'],
+      ['slate', 'ARDOISE'],
+      ['penguin', 'PINGUIM-MECANICO'],
+      ['pearl', 'PEROLA'],
+      ['letter', 'BILHETE'],
+      ['pistol', 'PISTOLA LASER'],
+      ['diploma', 'DIPLOMA'],
+      ['money', 'DINHEIRO'],
+      ['acid', 'ACIDO GALLIQUE'],
+      ['key', 'CHAVE BOURGMESTRE'],
+      ['sword', 'SABRE'],
+      ['key', 'CHAVE KNARTA'],
+      ['key', 'CHAVE SUP'],
+      ['key', 'CHAVE MOSQUIBE'],
+      ['key', 'CHAVE BLAFARD'],
+    ];
+    const grid = document.getElementById('inventoryGrid');
+
+    for (let index = 0; index < 35; index++) {
+      const slot = document.createElement('button');
+      slot.className = 'slot';
+      if (index === 0) slot.classList.add('selected');
+      const [item, name] = slotItems[index];
+      slot.dataset.item = item;
+      slot.dataset.name = name;
+      slot.title = name;
+      const icon = document.createElement('i');
+      icon.className = 'item-icon';
+      if (item === 'blowgun') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <g transform="rotate(-28 9 9)">
+              <rect x="1" y="8" width="16" height="3" rx="1" fill="#171b1e"/>
+              <rect x="2" y="8.6" width="11" height=".8" fill="#b93632"/>
+              <rect x="15" y="8" width="2.5" height="3" rx="1" fill="#171b1e"/>
+              <rect x="1" y="8.2" width="2.2" height="2.6" rx=".8" fill="#171b1e"/>
+              <rect x="16" y="8.5" width="1.2" height="1.8" fill="#c8c0af"/>
+              <rect x="3.5" y="9.2" width="4" height=".4" fill="#d65a43"/>
+            </g>
+          </svg>`;
+      } else if (item === 'ring') {
+        icon.style.left = 'calc(50% - 9px)';
+        icon.style.top = 'calc(50% - 9.5px)';
+        icon.style.transform = 'none';
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <polygon points="10,-1 4,8 9,8 5,19 17,7 12,7" fill="#ffd633" stroke="#1a1f2a" stroke-width="1.1" stroke-linejoin="miter"/>
+          </svg>`;
+      } else if (item === 'radio') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="3" y="5" width="12" height="10" rx="1" fill="#718c9a" stroke="#10251b" stroke-width=".8"/>
+            <rect x="5" y="7" width="5" height="3" rx=".5" fill="#b9d7de" stroke="#10251b" stroke-width=".55"/>
+            <rect x="6" y="8" width="3" height=".7" fill="#4f7480"/>
+            <circle cx="12.5" cy="8.5" r="1.1" fill="#d7c66e" stroke="#10251b" stroke-width=".55"/>
+            <circle cx="12.5" cy="11.8" r="1.1" fill="#d7c66e" stroke="#10251b" stroke-width=".55"/>
+            <circle cx="7.5" cy="12.2" r="1.6" fill="#3e5965" stroke="#10251b" stroke-width=".55"/>
+            <circle cx="7.5" cy="12.2" r=".7" fill="#91b1b8"/>
+            <path d="M10 5L14 1.8" fill="none" stroke="#10251b" stroke-width=".8" stroke-linecap="round"/>
+            <rect x="13.7" y="1.2" width="1.4" height="1.4" rx=".7" fill="#d7c66e" stroke="#10251b" stroke-width=".45"/>
+            <rect x="4.5" y="13.8" width="9" height="1" rx=".5" fill="#9aaab0"/>
+          </svg>`;
+      } else if (item === 'flower') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="8.5" y="9" width="1.5" height="7" rx=".7" fill="#58a96e"/>
+            <ellipse cx="6" cy="11.5" rx="2.2" ry="1.2" fill="#63b57a" transform="rotate(-18 6 11.5)"/>
+            <ellipse cx="12" cy="12.5" rx="2.2" ry="1.2" fill="#63b57a" transform="rotate(18 12 12.5)"/>
+            <ellipse cx="9" cy="5.5" rx="2.2" ry="3" fill="#e99bc0"/>
+            <ellipse cx="5.5" cy="8" rx="3" ry="2.2" fill="#e99bc0"/>
+            <ellipse cx="12.5" cy="8" rx="3" ry="2.2" fill="#e99bc0"/>
+            <ellipse cx="9" cy="8" rx="2.7" ry="2.7" fill="#e99bc0"/>
+            <circle cx="9" cy="8" r="2.1" fill="#f2c64a" stroke="#10251b" stroke-width=".45"/>
+            <circle cx="8.2" cy="7.2" r=".55" fill="#fff0a1"/>
+          </svg>`;
+      } else if (item === 'umbrella') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M2 9C2 4.8 5.1 2 9 2C12.9 2 16 4.8 16 9C14.5 7.8 12.8 7.8 11.4 9C10.2 7.8 8.7 7.8 7.4 9C6.1 7.8 4.6 7.8 3 9Z" fill="#658fb4" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <path d="M9 9V14.7C9 16.2 10.1 16.8 11 16.1" fill="none" stroke="#10251b" stroke-width=".85" stroke-linecap="round"/>
+            <path d="M9 2V9" fill="none" stroke="#10251b" stroke-width=".75"/>
+            <path d="M3 9C4.6 7.8 6.1 7.8 7.4 9C8.7 7.8 10.2 7.8 11.4 9C12.8 7.8 14.5 7.8 16 9" fill="none" stroke="#10251b" stroke-width=".65"/>
+          </svg>`;
+      } else if (item === 'shell') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M9 15C5.2 15 2.5 12.8 2.5 9.2C2.5 6.3 5.2 3.2 9 2C12.8 3.2 15.5 6.3 15.5 9.2C15.5 12.8 12.8 15 9 15Z" fill="#e8d3a5" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <path d="M9 2V15M9 3L5.2 14M9 3L12.8 14M9 3L3.5 11.8M9 3L14.5 11.8" fill="none" stroke="#a67855" stroke-width=".65"/>
+            <path d="M4 13.2C6.2 14.6 11.8 14.6 14 13.2" fill="none" stroke="#10251b" stroke-width=".7"/>
+            <circle cx="9" cy="14.5" r=".8" fill="#c98d64"/>
+          </svg>`;
+      } else if (item === 'shield') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M9 1L15 3V8C15 12 12.8 14.8 9 16.5C5.2 14.8 3 12 3 8V3Z" fill="#89b3c2" stroke="#10251b" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M9 3.2L13 4.5V8C13 10.7 11.6 12.8 9 14.2C6.4 12.8 5 10.7 5 8V4.5Z" fill="#4f7f92"/>
+            <path d="M9 5V12.8M6.5 7.5L9 9.5L11.5 7.5" fill="none" stroke="#dbeef1" stroke-width=".8" stroke-linejoin="round"/>
+            <circle cx="9" cy="9" r="1.1" fill="#dbeef1"/>
+          </svg>`;
+      } else if (item === 'steering') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="6.5" cy="7.5" r="4.2" fill="#1a2031"/>
+            <path d="M4.8 10.5L3.2 12.8L7 11.4Z" fill="#1a2031"/>
+            <text x="6.5" y="9.6" text-anchor="middle" font-size="6.2" font-family="serif" fill="#f5f7f2">A</text>
+            <circle cx="12.5" cy="9.5" r="4.1" fill="#253149"/>
+            <path d="M14.2 12.3L16.2 14L12.5 13.2Z" fill="#253149"/>
+            <text x="12.5" y="11.7" text-anchor="middle" font-size="5.4" font-family="serif" fill="#f5f7f2">文</text>
+          </svg>`;
+      } else if (item === 'gems') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="5" y="5" width="8" height="2" fill="#0d55a5"/>
+            <rect x="3" y="7" width="12" height="2" fill="#0d55a5"/>
+            <rect x="2" y="9" width="14" height="2" fill="#145fae"/>
+            <rect x="3" y="11" width="12" height="2" fill="#17478f"/>
+            <rect x="5" y="13" width="8" height="2" fill="#17478f"/>
+            <rect x="7" y="15" width="4" height="2" fill="#17478f"/>
+            <rect x="6" y="7" width="6" height="2" fill="#1688cf"/>
+            <rect x="4" y="9" width="10" height="2" fill="#1688cf"/>
+            <rect x="5" y="11" width="8" height="2" fill="#1b66bb"/>
+            <rect x="7" y="13" width="4" height="2" fill="#1b66bb"/>
+            <rect x="7" y="5" width="4" height="2" fill="#56b4ed"/>
+            <rect x="5" y="7" width="3" height="2" fill="#56b4ed"/>
+            <rect x="12" y="7" width="2" height="2" fill="#17478f"/>
+            <rect x="10" y="9" width="4" height="2" fill="#70c9f2"/>
+            <rect x="8" y="11" width="5" height="2" fill="#58acd9"/>
+            <rect x="9" y="13" width="3" height="2" fill="#17478f"/>
+            <rect x="3" y="8" width="2" height="2" fill="#17478f"/>
+            <rect x="13" y="10" width="2" height="2" fill="#17478f"/>
+            <rect x="6" y="15" width="6" height="1" fill="#17478f"/>
+          </svg>`;
+      } else if (item === 'vision') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="2" y="7" width="10" height="7" rx=".4" fill="#1b2230"/>
+            <rect x="4" y="9" width="6" height="3.5" fill="#718c9a"/>
+            <rect x="5" y="10" width="3.5" height="2" fill="#78bb67"/>
+            <rect x="12" y="8" width="3" height="5" rx=".3" fill="#1b2230"/>
+            <circle cx="13.5" cy="10.5" r=".9" fill="#b9c8c5"/>
+            <rect x="5" y="4.5" width="5.5" height="3" rx=".3" fill="#1b2230"/>
+            <rect x="6.2" y="5.3" width="3.2" height="1.4" fill="#dfe8e7"/>
+          </svg>`;
+      } else if (item === 'glove') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="6" y="3" width="2.2" height="6" rx="1" fill="#89b8c8" stroke="#10251b" stroke-width=".55"/>
+            <rect x="8.2" y="2" width="2.2" height="7" rx="1" fill="#89b8c8" stroke="#10251b" stroke-width=".55"/>
+            <rect x="10.4" y="3" width="2.2" height="6" rx="1" fill="#89b8c8" stroke="#10251b" stroke-width=".55"/>
+            <rect x="12.6" y="5" width="2" height="4.5" rx="1" fill="#89b8c8" stroke="#10251b" stroke-width=".55"/>
+            <rect x="4.2" y="7.5" width="9.8" height="6.5" rx="2" fill="#89b8c8" stroke="#10251b" stroke-width=".65"/>
+            <rect x="3.2" y="9.5" width="3.2" height="5.5" rx="1.4" fill="#89b8c8" stroke="#10251b" stroke-width=".55"/>
+            <rect x="5.5" y="13" width="7.5" height="3.2" rx="1" fill="#4f7f92" stroke="#10251b" stroke-width=".65"/>
+            <rect x="7" y="14" width="4.5" height="1" fill="#dfeef1"/>
+          </svg>`;
+      } else if (item === 'slate') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="2" y="3" width="14" height="11" rx=".5" fill="#513e2a" stroke="#10251b" stroke-width=".8"/>
+            <rect x="3.5" y="4.5" width="11" height="8" fill="#3f6a50" stroke="#10251b" stroke-width=".55"/>
+            <line x1="5" y1="7" x2="12" y2="7" stroke="#dbe7d3" stroke-width=".55"/>
+            <line x1="5" y1="9" x2="10.5" y2="9" stroke="#dbe7d3" stroke-width=".55"/>
+            <line x1="5" y1="11" x2="13" y2="11" stroke="#dbe7d3" stroke-width=".55"/>
+            <rect x="6.5" y="14" width="5" height="1.2" rx=".4" fill="#d7c7a2" stroke="#10251b" stroke-width=".45"/>
+            <rect x="7.5" y="15.2" width="3" height=".7" rx=".3" fill="#10251b"/>
+          </svg>`;
+      } else if (item === 'penguin') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <ellipse cx="9" cy="9.5" rx="5" ry="7" fill="#20282b" stroke="#10251b" stroke-width=".6"/>
+            <ellipse cx="9" cy="11" rx="3.2" ry="4.8" fill="#edf1df"/>
+            <ellipse cx="9" cy="6" rx="3.8" ry="3.2" fill="#20282b"/>
+            <circle cx="7.5" cy="5.5" r=".55" fill="#eef4ef"/>
+            <circle cx="10.5" cy="5.5" r=".55" fill="#eef4ef"/>
+            <polygon points="7.8,7.5 10.2,7.5 9,9" fill="#efbd4e"/>
+            <ellipse cx="5.5" cy="10.5" rx="1.4" ry="3.5" fill="#20282b" transform="rotate(18 5.5 10.5)"/>
+            <ellipse cx="12.5" cy="10.5" rx="1.4" ry="3.5" fill="#20282b" transform="rotate(-18 12.5 10.5)"/>
+            <rect x="6" y="15.5" width="3" height="1.2" rx=".6" fill="#efbd4e"/>
+            <rect x="9.5" y="15.5" width="3" height="1.2" rx=".6" fill="#efbd4e"/>
+          </svg>`;
+      } else if (item === 'letter') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="2" y="4" width="14" height="11" rx="1" fill="#eadca3" stroke="#10251b" stroke-width=".65"/>
+            <path d="M2.5 5L9 10L15.5 5" fill="none" stroke="#10251b" stroke-width=".65" stroke-linejoin="round"/>
+            <path d="M2.5 14L7.2 9.8M15.5 14L10.8 9.8" fill="none" stroke="#a78d61" stroke-width=".55"/>
+            <circle cx="9" cy="9.5" r="1.7" fill="#c84b43" stroke="#10251b" stroke-width=".45"/>
+            <circle cx="9" cy="9.5" r=".65" fill="#efb85a"/>
+            <rect x="5" y="12" width="8" height=".7" rx=".35" fill="#c8b98b"/>
+          </svg>`;
+      } else if (item === 'pistol') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="3" y="5" width="11" height="4" rx=".7" fill="#697a82" stroke="#10251b" stroke-width=".65"/>
+            <rect x="13" y="6" width="3" height="2" fill="#697a82" stroke="#10251b" stroke-width=".55"/>
+            <rect x="4.5" y="9" width="5.5" height="5" rx="1" fill="#4f6169" stroke="#10251b" stroke-width=".65"/>
+            <rect x="6.5" y="13.5" width="3" height="2.5" rx=".5" fill="#4f6169" stroke="#10251b" stroke-width=".55"/>
+            <rect x="5.2" y="6.2" width="5.8" height="1" fill="#78bb67"/>
+            <rect x="2.2" y="6.2" width="1.2" height="1.2" rx=".5" fill="#dfe8e7"/>
+            <circle cx="12.2" cy="7.3" r=".7" fill="#efc86c"/>
+          </svg>`;
+      } else if (item === 'diploma') {
+        icon.style.left = 'calc(50% - 9px)';
+        icon.style.top = 'calc(50% - 9px)';
+        icon.style.transform = 'translate(-1px, -1px)';
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="3" y="3" width="12" height="12" rx=".5" fill="#f5e3a4" stroke="#10251b" stroke-width=".7"/>
+            <rect x="5" y="5" width="8" height="7.5" fill="#fff6cf" stroke="#c39a46" stroke-width=".45"/>
+            <rect x="6.5" y="6.5" width="5" height="1" fill="#6788a0"/>
+            <rect x="6.5" y="8.5" width="5" height=".7" fill="#a78d61"/>
+            <rect x="6.5" y="10" width="3.5" height=".7" fill="#a78d61"/>
+            <circle cx="12" cy="12" r="1.5" fill="#c84b43" stroke="#10251b" stroke-width=".45"/>
+            <circle cx="12" cy="12" r=".55" fill="#efc86c"/>
+            <path d="M11 13.2L10.5 15L12 14.3L13.5 15L13 13.2Z" fill="#c84b43"/>
+          </svg>`;
+      } else if (item === 'money') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="2" y="5" width="14" height="9" rx=".5" fill="#88ad73" stroke="#10251b" stroke-width=".65"/>
+            <rect x="3.5" y="6.5" width="11" height="6" fill="#b9cfa3" stroke="#2f5a43" stroke-width=".55"/>
+            <rect x="5" y="7.5" width="8" height="4" fill="#91b77d"/>
+            <circle cx="9" cy="9.5" r="2.2" fill="#dfe8d3" stroke="#355943" stroke-width=".55"/>
+            <circle cx="9" cy="9.5" r="1.2" fill="#91b77d" stroke="#355943" stroke-width=".45"/>
+            <rect x="8.5" y="7.7" width="1" height="3.6" fill="#355943"/>
+            <rect x="7.7" y="8.6" width="2.6" height=".7" fill="#355943"/>
+            <rect x="3.8" y="8.2" width="1" height="2.6" fill="#355943"/>
+            <rect x="13.2" y="8.2" width="1" height="2.6" fill="#355943"/>
+            <text x="9" y="12.8" text-anchor="middle" font-size="2.2" font-family="serif" fill="#355943">1</text>
+          </svg>`;
+      } else if (item === 'acid') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="7" y="2" width="4" height="3" rx=".5" fill="#dfe8e7" stroke="#10251b" stroke-width=".65"/>
+            <rect x="6" y="5" width="6" height="10" rx="1.4" fill="#81d5a2" stroke="#10251b" stroke-width=".75"/>
+            <rect x="7" y="8" width="4" height="6" fill="#d3a84a"/>
+            <rect x="7.5" y="9" width="3" height="2.5" fill="#f2d76a"/>
+            <rect x="7.5" y="3" width="3" height="1" fill="#718f84" stroke="#10251b" stroke-width=".45"/>
+            <circle cx="9" cy="12.5" r=".7" fill="#f3e4a4"/>
+          </svg>`;
+      } else if (item === 'sword') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <rect x="3" y="14" width="4" height="2" fill="#56341f" stroke="#10251b" stroke-width=".55"/>
+            <rect x="4" y="12" width="4" height="3" fill="#85502b" stroke="#10251b" stroke-width=".55"/>
+            <rect x="5" y="11" width="4" height="2" fill="#d88a32" stroke="#10251b" stroke-width=".55"/>
+            <rect x="7" y="10" width="3" height="2" fill="#d88a32" stroke="#10251b" stroke-width=".55"/>
+            <rect x="8" y="8" width="2" height="3" fill="#d8d4c6" stroke="#10251b" stroke-width=".55"/>
+            <rect x="9" y="6" width="2" height="3" fill="#d8d4c6" stroke="#10251b" stroke-width=".55"/>
+            <rect x="10" y="4" width="2" height="3" fill="#e9e4d4" stroke="#10251b" stroke-width=".55"/>
+            <rect x="11" y="2" width="2" height="3" fill="#f3efdf" stroke="#10251b" stroke-width=".55"/>
+            <rect x="12" y="1" width="2" height="3" fill="#d5d0be" stroke="#10251b" stroke-width=".55"/>
+            <rect x="9.5" y="9" width="2" height="2" fill="#b6ad9c"/>
+            <rect x="6.5" y="10.5" width="3" height="2" fill="#6f3f24"/>
+            <rect x="4.5" y="14.5" width="3" height="2" fill="#3b2920"/>
+          </svg>`;
+      } else if (item === 'key') {
+        let keySvg = '';
+        if (name === 'CHAVE KNARTA') {
+          keySvg = `
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <polygon points="2,9 8,3 8,7 14,7 14,11 8,11 8,15" fill="#1a2024" stroke="#10251b" stroke-width=".55"/>
+              <polygon points="3.5,9 8,5.5 8,7.5 12.5,7.5 12.5,10.5 8,10.5 8,13" fill="#f06d3a"/>
+              <polygon points="7,7.5 10.5,7.5 10.5,10.5 7,10.5" fill="#a2a5a0"/>
+              <polygon points="8.5,8.5 9.5,8.5 9.5,9.5 8.5,9.5" fill="#20282b"/>
+            </svg>`;
+        } else if (name === 'CHAVE SUP') {
+          keySvg = `
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <polygon points="9,2 16,14 12,14 12,16 6,16 6,14 2,14" fill="#1a2024" stroke="#10251b" stroke-width=".55"/>
+              <polygon points="9,4 13.5,12.5 11,12.5 11,14.5 7,14.5 7,12.5 4.5,12.5" fill="#aab4b1"/>
+            </svg>`;
+        } else if (name === 'CHAVE MOSQUIBE') {
+          keySvg = `
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <polygon points="16,9 10,2 10,6 6,6 6,10 10,10 10,12" fill="#1a2024" stroke="#10251b" stroke-width=".55"/>
+              <polygon points="14.5,9 11.5,5 11.5,7.5 7.5,7.5 7.5,10.5 11.5,10.5 11.5,12.5" fill="#c89a48"/>
+              <polygon points="11.5,7.5 11.5,10.5 7.5,10.5" fill="#4c8c54"/>
+            </svg>`;
+        } else if (name === 'CHAVE BLAFARD') {
+          keySvg = `
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <polygon points="9,16 2,4 6,4 6,6 12,6 12,4 16,4" fill="#1a2024" stroke="#10251b" stroke-width=".55"/>
+              <polygon points="9,13.5 4.5,5.5 7,5.5 7,7.5 11,7.5 11,5.5 13.5,5.5" fill="#62b9a1"/>
+              <polygon points="9,11 7,8 11,8" fill="#62b9a1"/>
+            </svg>`;
+        } else {
+          keySvg = `
+            <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+              <polygon points="8.5,8.5 2.5,9 6.5,5.5 8.5,5.5" fill="#f06d3a" stroke="#10251b" stroke-width=".45"/>
+              <polygon points="9.5,8.5 9.5,2 12.5,6 12.5,8.5" fill="#aab4b1" stroke="#10251b" stroke-width=".45"/>
+              <polygon points="9.5,9.5 16,9.5 12,12.5 9.5,12.5" fill="#c89a48" stroke="#10251b" stroke-width=".45"/>
+              <polygon points="8.5,9.5 8.5,16 5.5,12 5.5,9.5" fill="#62b9a1" stroke="#10251b" stroke-width=".45"/>
+              <polygon points="9.5,8.5 12.5,8.5 12.5,10.5 10.5,10.5" fill="#4c8c54"/>
+            </svg>`;
+        }
+        icon.innerHTML = keySvg;
+      } else if (item === 'medal') {
+        icon.style.left = 'calc(50% - 6.5px)';
+        icon.style.top = 'calc(50% - 6.5px)';
+        icon.style.transform = 'none';
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges">
+            <polygon points="2,3 7,3 7,5 9,5 9,8 7,8 7,10 5,10 5,12 2,12 2,10 1,10 1,8 2,8" fill="#0e1830"/>
+            <polygon points="16,3 11,3 11,5 9,5 9,8 11,8 11,10 13,10 13,12 16,12 16,10 17,10 17,8 16,8" fill="#0e1830"/>
+            <polygon points="3,4 7,4 7,6 8,6 8,8 6,8 6,10 4,10 4,9 3,9 2,8 3,8" fill="#1684e0"/>
+            <polygon points="15,4 11,4 11,6 10,6 10,8 12,8 12,10 14,10 14,9 15,9 16,8 15,8" fill="#1684e0"/>
+            <rect x="4" y="5" width="2" height="2" fill="#63baff"/>
+            <rect x="12" y="5" width="2" height="2" fill="#63baff"/>
+            <rect x="3" y="7" width="2" height="2" fill="#63baff"/>
+            <rect x="13" y="7" width="2" height="2" fill="#63baff"/>
+            <polygon points="8,8 10,8 11,9 12,11 12,14 10,16 8,16 6,14 6,11 7,9" fill="#0e1830"/>
+            <circle cx="9" cy="12" r="4.2" fill="#f2b51c"/>
+            <circle cx="9" cy="12" r="3.1" fill="#ffd75a"/>
+            <rect x="8" y="10.5" width="2" height="3" fill="#d58a11"/>
+            <rect x="7" y="11.5" width="4" height="1" fill="#d58a11"/>
+            <polygon points="7,7 11,7 10,9 8,9" fill="#e9a61a"/>
+          </svg>`;
+      } else if (item === 'ticket') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <polygon points="2,5 16,2 12,16" fill="#f2b84b" stroke="#10251b" stroke-width=".8" stroke-linejoin="round"/>
+            <polygon points="2,5 16,2 14,5" fill="#d79a38" stroke="#10251b" stroke-width=".8" stroke-linejoin="round"/>
+            <polygon points="2,5 12,16 14,5" fill="#ffd75a" stroke="#10251b" stroke-width=".8" stroke-linejoin="round"/>
+            <circle cx="6" cy="8" r="1.35" fill="#dc5942"/>
+            <circle cx="10" cy="7" r="1.2" fill="#dc5942"/>
+            <circle cx="9" cy="12" r="1.25" fill="#dc5942"/>
+            <circle cx="12.5" cy="10" r=".9" fill="#dc5942"/>
+            <polygon points="4,6 7,7 5.5,9" fill="#fff0a1"/>
+            <polygon points="9,9 11,8 11,11" fill="#fff0a1"/>
+          </svg>`;
+      } else if (item === 'protopack') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <rect x="4" y="3" width="4" height="10" rx="1" fill="#89b3c2" stroke="#10251b" stroke-width=".8"/>
+            <rect x="10" y="3" width="4" height="10" rx="1" fill="#89b3c2" stroke="#10251b" stroke-width=".8"/>
+            <polygon points="4,3 6,1 8,3" fill="#d7edf0" stroke="#10251b" stroke-width=".8" stroke-linejoin="round"/>
+            <polygon points="10,3 12,1 14,3" fill="#d7edf0" stroke="#10251b" stroke-width=".8" stroke-linejoin="round"/>
+            <rect x="5" y="5" width="2" height="5" fill="#3e7186"/>
+            <rect x="11" y="5" width="2" height="5" fill="#3e7186"/>
+            <rect x="5" y="13" width="2" height="2" fill="#d6d8c5" stroke="#10251b" stroke-width=".7"/>
+            <rect x="11" y="13" width="2" height="2" fill="#d6d8c5" stroke="#10251b" stroke-width=".7"/>
+            <polygon points="5,15 7,15 6,17" fill="#efb84f"/>
+            <polygon points="11,15 13,15 12,17" fill="#efb84f"/>
+            <rect x="8" y="7" width="2" height="5" fill="#b9c6ba" stroke="#10251b" stroke-width=".7"/>
+          </svg>`;
+      } else if (item === 'dart') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="8" cy="10" r="6.2" fill="#13263a"/>
+            <circle cx="8" cy="10" r="4.5" fill="#e9f4ef"/>
+            <circle cx="8" cy="10" r="2.6" fill="#13263a"/>
+            <circle cx="8" cy="10" r=".9" fill="#dfe8e7"/>
+            <path d="M8.2 10.2L13.1 5.3" fill="none" stroke="#edf6f1" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M12.2 3.2L16.4 2.5L15.7 6.7L13.7 7.7L11.4 5.4Z" fill="#13263a" stroke="#edf6f1" stroke-width=".35" stroke-linejoin="round"/>
+            <path d="M13.1 5.3L15.7 2.7" fill="none" stroke="#edf6f1" stroke-width=".55"/>
+          </svg>`;
+      } else if (item === 'gazogem') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <polygon points="8.9,2.1 5.1,6.1 3.9,10.8 8.9,16.7 13.1,10.8 12.4,6.1" fill="#75daa0" stroke="#10251b" stroke-width="1.05" stroke-linejoin="round"/>
+            <polygon points="8.9,2.1 5.1,6.1 8.9,7.7" fill="#c2efcf" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <polygon points="8.9,2.1 12.4,6.1 8.9,7.7" fill="#63c98d" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <polygon points="5.1,6.1 3.9,10.8 8.9,7.7" fill="#a2e3b9" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <polygon points="12.4,6.1 13.1,10.8 8.9,7.7" fill="#3eaa70" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <polygon points="8.9,7.7 8.9,16.7 3.9,10.8" fill="#a9e5bd" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <polygon points="8.9,7.7 13.1,10.8 8.9,16.7" fill="#4cb879" stroke="#10251b" stroke-width=".75" stroke-linejoin="round"/>
+            <line x1="8.9" y1="2.1" x2="8.9" y2="16.7" stroke="#10251b" stroke-width=".85"/>
+            <line x1="5.1" y1="6.1" x2="12.4" y2="6.1" stroke="#10251b" stroke-width=".75"/>
+            <line x1="5.8" y1="8.4" x2="5.1" y2="10.4" stroke="#10251b" stroke-width=".65"/>
+            <line x1="11.1" y1="12" x2="11.7" y2="13.7" stroke="#10251b" stroke-width=".65"/>
+            <path d="M14.8 2.5L14.4 4M15.8 3.2L13.9 3.5M14.8 4.1L13.9 5" fill="none" stroke="#10251b" stroke-width=".45" stroke-linecap="round"/>
+            <path d="M3 5.1L2.7 6.4M3.8 5.7L2.2 5.9M3.2 6.8L2.1 7.4" fill="none" stroke="#10251b" stroke-width=".45" stroke-linecap="round"/>
+          </svg>`;
+      } else if (item === 'song') {
+        icon.innerHTML = `
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <ellipse cx="5" cy="14" rx="4" ry="3" fill="#fff1dc" transform="rotate(-20 5 14)"/>
+            <ellipse cx="12.5" cy="12" rx="4" ry="3" fill="#fff1dc" transform="rotate(-20 12.5 12)"/>
+            <path d="M7.5 13V3L15 1V10" fill="none" stroke="#fff1dc" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M7.5 5L15 3" fill="none" stroke="#fff1dc" stroke-width="1.5"/>
+          </svg>`;
+      }
+      slot.appendChild(icon);
+      slot.addEventListener('click', () => {
+        document.querySelectorAll('.slot').forEach(candidate => candidate.classList.remove('selected'));
+        slot.classList.add('selected');
+        document.getElementById('itemName').textContent = slot.dataset.name || 'ESPACO VAZIO';
+      });
+      grid.appendChild(slot);
+    }
+
+    function setMagicVariant(variant) {
+      const slot = grid.querySelector('.slot[data-item="orb"]');
+      if (!slot)
+        return;
+      slot.dataset.magic = variant;
+      const names = {
+        yellow: 'BOLA MAGICA AMARELA',
+        green: 'BOLA MAGICA VERDE',
+        red: 'BOLA MAGICA VERMELHA'
+      };
+      slot.dataset.name = names[variant];
+      slot.title = names[variant];
+      if (slot.classList.contains('selected'))
+        document.getElementById('itemName').textContent = names[variant];
+    }
+
+    document.querySelectorAll('#magicVariants button').forEach(button => {
+      button.addEventListener('click', () => setMagicVariant(button.dataset.magic));
+    });
+
+    setMagicVariant('yellow');
+
+    document.getElementById('resetView').addEventListener('click', () => {
+      showView('map');
+      document.querySelectorAll('.mode').forEach((item, index) => item.classList.toggle('active', index === 0));
+      document.querySelectorAll('.slot').forEach((slot, index) => slot.classList.toggle('selected', index === 0));
+      setMagicVariant('yellow');
+    });
+  </script>
+</body>
+</html>
