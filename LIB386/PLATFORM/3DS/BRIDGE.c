@@ -6,6 +6,7 @@
 #include <stdio.h>
 #endif
 #include <stdlib.h>
+#include <string.h>
 
 enum { THREEDS_SCREEN_WIDTH = 400, THREEDS_SCREEN_HEIGHT = 240 };
 
@@ -16,8 +17,13 @@ static ThreeDSBottomProvider s_bottom_provider;
 static ThreeDSBottomKeyProvider s_bottom_keys;
 static ThreeDSBottomItemProvider s_bottom_item;
 static ThreeDSBottomState s_bottom_state;
+static ThreeDSBottomState s_bottom_rendered_state;
 static bool s_bottom_inventory;
+static bool s_bottom_rendered_inventory;
+static bool s_bottom_has_rendered;
+static bool s_bottom_swap_pending;
 static int s_bottom_selected = -1;
+static int s_bottom_rendered_selected = -1;
 static u64 s_bottom_refresh;
 
 void ThreeDS_SetBottomProviders(ThreeDSBottomProvider provider, ThreeDSBottomKeyProvider keys,
@@ -25,6 +31,8 @@ void ThreeDS_SetBottomProviders(ThreeDSBottomProvider provider, ThreeDSBottomKey
     s_bottom_provider = provider;
     s_bottom_keys = keys;
     s_bottom_item = item;
+    s_bottom_has_rendered = false;
+    s_bottom_swap_pending = false;
 }
 
 static void UpdateBottom(void) {
@@ -35,6 +43,11 @@ static void UpdateBottom(void) {
     s_bottom_refresh = now;
     if (s_bottom_provider)
         s_bottom_provider(&s_bottom_state);
+    if (s_bottom_has_rendered &&
+        memcmp(&s_bottom_state, &s_bottom_rendered_state, sizeof(s_bottom_state)) == 0 &&
+        s_bottom_inventory == s_bottom_rendered_inventory &&
+        s_bottom_selected == s_bottom_rendered_selected)
+        return;
     if (gfxGetScreenFormat(GFX_BOTTOM) != GSP_BGR8_OES)
         return;
     u8 *framebuffer = gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, &width, &height);
@@ -42,8 +55,11 @@ static void UpdateBottom(void) {
         return;
     ThreeDS_BottomRender(framebuffer, consoleGetDefault()->font.gfx,
                          &s_bottom_state, s_bottom_inventory, s_bottom_selected);
-    gfxFlushBuffers();
-    gfxScreenSwapBuffers(GFX_BOTTOM, false);
+    s_bottom_rendered_state = s_bottom_state;
+    s_bottom_rendered_inventory = s_bottom_inventory;
+    s_bottom_rendered_selected = s_bottom_selected;
+    s_bottom_has_rendered = true;
+    s_bottom_swap_pending = true;
 }
 
 #ifdef LBA2_3DS_PERF_DIAGNOSTICS
@@ -92,7 +108,7 @@ static void RecordTiming(u64 begin, u64 converted, u64 copied, u64 finished,
 
 void ThreeDS_Init(void) {
     gfxInitDefault();
-    gfxSetDoubleBuffering(GFX_BOTTOM, false);
+    gfxSetDoubleBuffering(GFX_BOTTOM, true);
 }
 
 void ThreeDS_Shutdown(void) {
@@ -144,6 +160,10 @@ bool ThreeDS_Present(const PlatformFrame *frame) {
 #endif
     gfxFlushBuffers();
     gfxScreenSwapBuffers(GFX_TOP, false);
+    if (s_bottom_swap_pending) {
+        gfxScreenSwapBuffers(GFX_BOTTOM, false);
+        s_bottom_swap_pending = false;
+    }
     gspWaitForVBlank();
 #ifdef LBA2_3DS_PERF_DIAGNOSTICS
     RecordTiming(begin, converted, copied, svcGetSystemTick(), frame->width, frame->height);
