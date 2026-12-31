@@ -12,7 +12,6 @@ enum { THREEDS_SCREEN_WIDTH = 400, THREEDS_SCREEN_HEIGHT = 240 };
 
 static uint32_t *s_argb;
 static size_t s_argb_capacity;
-static uint8_t s_bgr[THREEDS_SCREEN_WIDTH * THREEDS_SCREEN_HEIGHT * 3];
 static ThreeDSBottomProvider s_bottom_provider;
 static ThreeDSBottomKeyProvider s_bottom_keys;
 static ThreeDSBottomItemProvider s_bottom_item;
@@ -130,32 +129,34 @@ bool ThreeDS_Present(const PlatformFrame *frame) {
     if (!frame || !frame->width || !frame->height ||
         (size_t)frame->width > SIZE_MAX / sizeof(uint32_t) / frame->height)
         return false;
-    required = (size_t)frame->width * frame->height * sizeof(uint32_t);
-    if (required > s_argb_capacity) {
-        uint32_t *pixels = (uint32_t *)malloc(required);
-        if (!pixels)
-            return false;
+    required = frame->overlay
+        ? (size_t)frame->width * frame->height * sizeof(uint32_t)
+        : 0;
+    if (required) {
+        if (required > s_argb_capacity) {
+            uint32_t *pixels = (uint32_t *)malloc(required);
+            if (!pixels)
+                return false;
+            free(s_argb);
+            s_argb = pixels;
+            s_argb_capacity = required;
+        }
+    } else {
         free(s_argb);
-        s_argb = pixels;
-        s_argb_capacity = required;
+        s_argb = NULL;
+        s_argb_capacity = 0;
     }
-
-    if (!ThreeDS_ConvertFrame(frame, s_argb, frame->width * sizeof(uint32_t), s_bgr,
-                              THREEDS_SCREEN_WIDTH * 3, THREEDS_SCREEN_WIDTH,
-                              THREEDS_SCREEN_HEIGHT))
-        return false;
-#ifdef LBA2_3DS_PERF_DIAGNOSTICS
-    converted = svcGetSystemTick();
-#endif
 
     framebuffer = gfxGetFramebuffer(GFX_TOP, GFX_LEFT, &width, &height);
     if (!framebuffer || width != THREEDS_SCREEN_HEIGHT || height != THREEDS_SCREEN_WIDTH)
         return false;
 
-    if (!ThreeDS_CopyToPortraitFramebuffer(s_bgr, THREEDS_SCREEN_WIDTH * 3, framebuffer,
-                                            width, height))
+    if (!ThreeDS_ConvertFrameToPortraitFramebuffer(frame, s_argb,
+                                                    frame->width * sizeof(uint32_t), framebuffer,
+                                                    width, height))
         return false;
 #ifdef LBA2_3DS_PERF_DIAGNOSTICS
+    converted = svcGetSystemTick();
     copied = svcGetSystemTick();
 #endif
     gfxFlushBuffers();

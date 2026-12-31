@@ -161,6 +161,26 @@ static void test_landscape_pixels_map_to_portrait_framebuffer(void) {
     ASSERT_TRUE(!ThreeDS_CopyToPortraitFramebuffer(landscape, 400 * 3, portrait, 400, 240));
 }
 
+static void test_direct_conversion_matches_staged_portrait(void) {
+    static uint8_t indices[12] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+    static uint8_t palette[256 * 3];
+    static uint8_t landscape[400 * 240 * 3];
+    static uint8_t staged[240 * 400 * 3];
+    static uint8_t direct[240 * 400 * 3];
+    static uint32_t argb[12];
+    for (unsigned index = 0; index < sizeof(palette); ++index)
+        palette[index] = (uint8_t)(index * 37 + 11);
+    const PlatformFrame frame = {indices, 4, 3, 4, palette, NULL};
+
+    ASSERT_TRUE(ThreeDS_ConvertFrame(&frame, argb, sizeof(argb), landscape, 400 * 3, 400, 240));
+    ASSERT_TRUE(ThreeDS_CopyToPortraitFramebuffer(landscape, 400 * 3, staged, 240, 400));
+    ASSERT_TRUE(ThreeDS_ConvertFrameToPortraitFramebuffer(&frame, argb, sizeof(argb), direct,
+                                                          240, 400));
+    ASSERT_MEM_EQ(staged, direct, sizeof(staged));
+    ASSERT_TRUE(!ThreeDS_ConvertFrameToPortraitFramebuffer(&frame, argb, sizeof(argb), direct,
+                                                           400, 240));
+}
+
 static void test_bottom_screen_hit_regions(void) {
     ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(-1, 0));
     ASSERT_EQ_INT(THREEDS_BOTTOM_NONE, ThreeDS_BottomHitTest(320, 0));
@@ -252,6 +272,7 @@ int main(void) {
     RUN_TEST(test_bottom_screen_draw);
     RUN_TEST(test_scaling_matches_reference);
     RUN_TEST(test_landscape_pixels_map_to_portrait_framebuffer);
+    RUN_TEST(test_direct_conversion_matches_staged_portrait);
     TEST_SUMMARY();
     return test_failures != 0;
 }

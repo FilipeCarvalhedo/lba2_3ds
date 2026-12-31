@@ -37,6 +37,10 @@ void ThreeDS_Init(void);
 void ThreeDS_Shutdown(void);
 bool ThreeDS_Poll(ThreeDSInput *input);
 bool ThreeDS_Present(const PlatformFrame *frame);
+bool ThreeDS_ConvertFrameToPortraitFramebuffer(const PlatformFrame *frame, uint32_t *argb,
+                                                uint32_t argb_pitch, uint8_t *framebuffer,
+                                                uint16_t framebuffer_width,
+                                                uint16_t framebuffer_height);
 bool ThreeDS_CopyToPortraitFramebuffer(const uint8_t *bgr, uint32_t bgr_pitch,
                                        uint8_t *framebuffer, uint16_t framebuffer_width,
                                        uint16_t framebuffer_height);

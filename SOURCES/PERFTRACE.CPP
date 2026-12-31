@@ -88,6 +88,7 @@ void Perftrace_Init(void) {
 #ifdef LBA2_3DS_PERF_DIAGNOSTICS
     Perftrace_Reset();
     s_active = 1;
+    Perftrace_SetLogPath("sdmc:/3ds/lba2cc/user/perftrace-scene.txt");
     Perftrace_SetTransitionLogPath("sdmc:/3ds/lba2cc/user/perf-transition.txt");
 #endif
 }
