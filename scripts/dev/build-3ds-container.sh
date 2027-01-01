@@ -23,10 +23,19 @@ case "$mode" in
     *) printf '%s\n' 'CPU mode must be off, standard or fast.' >&2; exit 1 ;;
 esac
 
-export DEVKITPRO=/opt/devkitpro
-export DEVKITARM=$DEVKITPRO/devkitARM
+sdk_root=/opt/devkitpro
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+export DEVKITPRO=$work/devkitpro
+mkdir -p "$DEVKITPRO/libctru/lib"
+for sdk_item in "$sdk_root"/*; do
+    name=${sdk_item##*/}
+    [ "$name" = libctru ] && continue
+    ln -s "$sdk_item" "$DEVKITPRO/$name"
+done
+ln -s "$sdk_root/libctru/include" "$DEVKITPRO/libctru/include"
+ln -s "$sdk_root/libctru/default_icon.png" "$DEVKITPRO/libctru/default_icon.png"
+export DEVKITARM=$DEVKITPRO/devkitARM
 makerom_zip=$work/makerom.zip
 makerom_dir=$work/makerom
 makerom_url=https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.3/makerom-v0.18.3-ubuntu_x86_64.zip
@@ -65,7 +74,13 @@ if [ -n "${extra:-}" ] || [ "$minor" -gt 99 ] || [ "$patch" -gt 99 ]; then
     printf 'VERSION cannot be represented by the CIA title version: %s\n' "$version" >&2
     exit 1
 fi
-cia_version=$((major * 10000 + minor * 100 + patch))
+base_version=$((major * 10000 + minor * 100 + patch))
+if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
+    case "$GITHUB_RUN_NUMBER" in *[!0-9]*|'') printf 'Invalid GITHUB_RUN_NUMBER: %s\n' "$GITHUB_RUN_NUMBER" >&2; exit 1 ;; esac
+    cia_version=$((base_version + GITHUB_RUN_NUMBER))
+else
+    cia_version=$base_version
+fi
 if [ "$cia_version" -gt 65535 ]; then
     printf 'VERSION exceeds the CIA title-version field: %s\n' "$version" >&2
     exit 1

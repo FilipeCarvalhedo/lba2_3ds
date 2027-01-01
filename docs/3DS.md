@@ -16,7 +16,7 @@ Direct CIA URL, for FBI's URL install option:
 https://github.com/FilipeCarvalhedo/lba2_3ds/releases/download/latest/lba2cc-3ds.cia
 ```
 
-The CIA uses a fixed Title ID so a later rolling build replaces the same HOME Menu title. The 3DS version is derived from the root `VERSION` value. Saves and settings remain in `sdmc:/3ds/lba2cc/user/` when updating.
+The CIA uses a fixed Title ID so a later rolling build replaces the same HOME Menu title. A local package uses the root `VERSION` value (`0.14.0-dev` becomes title version 1400); a rolling build adds its GitHub Actions run number so FBI sees each update as newer. Saves and settings remain in `sdmc:/3ds/lba2cc/user/` when updating.
 
 ## Supply game data
 

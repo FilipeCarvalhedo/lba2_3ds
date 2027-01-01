@@ -39,6 +39,7 @@ echo "Build log: $LOG"
 docker run --rm \
     --user "$(id -u):$(id -g)" \
     --env LBA2_3DS_EPHEMERAL_SDK=1 \
+    --env GITHUB_RUN_NUMBER \
     --env SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
     --env TZ=UTC --env LC_ALL=C \
     --env GIT_CONFIG_COUNT=2 \
