@@ -92,6 +92,13 @@ static void Text(uint8_t *buffer, const uint8_t *font, int x, int y, const char 
     }
 }
 
+static const char *Translate(const ThreeDSBottomState *state, const char *text) {
+    const char *translated = state->translate
+        ? state->translate(text, state->language)
+        : NULL;
+    return translated ? translated : text;
+}
+
 static void BlitModeIcon(uint8_t *buffer, int cx, int cy, unsigned mode) {
     if (mode >= 4)
         return;
@@ -235,7 +242,8 @@ static void TinyText(uint8_t *buffer, const uint8_t *font, int x, int y,
     }
 }
 
-static void DrawMapLegend(uint8_t *buffer, const uint8_t *font) {
+static void DrawMapLegend(uint8_t *buffer, const uint8_t *font,
+                          const ThreeDSBottomState *state) {
     RoundedRect(buffer, 197, 43, 20, 20, 5, 0x26373a);
     Frame(buffer, 198, 44, 18, 18, 0x78a89d);
     Text(buffer, font, 203, 47, "N", 0xfff3b7);
@@ -245,26 +253,26 @@ static void DrawMapLegend(uint8_t *buffer, const uint8_t *font) {
     const int text_x = 196;
     const int row_y[] = {70, 82, 94, 106, 118, 130};
     Rect(buffer, icon_x - 3, row_y[0], 7, 7, 0x71866a);
-    TinyText(buffer, font, text_x, row_y[0], "PISO", 0xd6dfd8);
+    TinyText(buffer, font, text_x, row_y[0], Translate(state, "Floor"), 0xd6dfd8);
     Rect(buffer, icon_x - 3, row_y[1], 7, 7, 0x4b6670);
-    TinyText(buffer, font, text_x, row_y[1], "CHAO", 0xd6dfd8);
+    TinyText(buffer, font, text_x, row_y[1], Translate(state, "Wall"), 0xd6dfd8);
     Circle(buffer, icon_x, row_y[2] + 3, 3, 0xf5c758);
-    TinyText(buffer, font, text_x, row_y[2], "VOCE", 0xd6dfd8);
+    TinyText(buffer, font, text_x, row_y[2], Translate(state, "You"), 0xd6dfd8);
     DrawPersonMapMarker(buffer, icon_x, row_y[3] + 3);
-    TinyText(buffer, font, text_x, row_y[3], "PESSOA", 0xd6dfd8);
+    TinyText(buffer, font, text_x, row_y[3], Translate(state, "Person"), 0xd6dfd8);
     DrawDoorMapMarker(buffer, icon_x, row_y[4] + 3);
-    TinyText(buffer, font, text_x, row_y[4], "PORTA", 0xd6dfd8);
+    TinyText(buffer, font, text_x, row_y[4], Translate(state, "Door"), 0xd6dfd8);
     DrawStairMapMarker(buffer, icon_x, row_y[5] + 3);
-    TinyText(buffer, font, text_x, row_y[5], "ESCADA", 0xd6dfd8);
+    TinyText(buffer, font, text_x, row_y[5], Translate(state, "Stairs"), 0xd6dfd8);
 }
 
 static const char *const itemNames[40] = {
-    "HOLOMAPA", "BOLA MAGICA", "DARDOS", "BOLA SENDELL", "TUNICA", "PEROLA",
-    "CHAVE", "VOLANTE", "DINHEIRO", "PISTOLA", "SABRE", "LUVA", "PROTOPACK",
-    "BILHETE", "PINGUIM", "GAZOGEM", "MEDALHA", "ACIDO", "CANCAO", "ANEL",
-    "GUARDA CHUVA", "GEMA", "CONCHA", "ZARABATANA", "VISAO", "TORTA", "RADIO",
-    "FLOR", "LOUSA", "TRADUTOR", "DIPLOMA", "CHAVE 1", "CHAVE 2", "CHAVE 3",
-    "CHAVE 4", "CHAVE RAINHA", "PICARETA", "CHAVE", "BILHETE", "PROTECAO"
+    "Holomap", "Magic Ball", "Darts", "Sendell Ball", "Tunic", "Pearl",
+    "Key", "Steering Wheel", "Money", "Pistol", "Sabre", "Glove", "Protopack",
+    "Ticket", "Penguin", "Gazogem", "Medal", "Acid", "Song", "Ring",
+    "Umbrella", "Gem", "Shell", "Blowpipe", "Vision", "Pie", "Radio",
+    "Flower", "Slate", "Translator", "Diploma", "Key 1", "Key 2", "Key 3",
+    "Key 4", "Queen's Key", "Pickaxe", "Key", "Ticket", "Protection"
 };
 
 static void DrawItemIcon(uint8_t *buffer, int cx, int cy, uint8_t item,
@@ -466,8 +474,8 @@ void ThreeDS_BottomRender(uint8_t *buffer, const uint8_t *font,
                 inventory ? 0x26373a : 0x247a72);
     RoundedRect(buffer, 92, 5, 84, 25, 5,
                 inventory ? 0x247a72 : 0x26373a);
-    Text(buffer, font, 32, 14, "MAPA", 0xf4f1dc);
-    Text(buffer, font, 94, 14, "INVENTARIO", 0xf4f1dc);
+    Text(buffer, font, 32, 14, Translate(state, "Map"), 0xf4f1dc);
+    Text(buffer, font, 94, 14, Translate(state, "Inventory"), 0xf4f1dc);
     Rect(buffer, 176, 6, 1, 23, 0x587a77);
     DrawStatusHud(buffer, font, state);
 
@@ -484,7 +492,6 @@ void ThreeDS_BottomRender(uint8_t *buffer, const uint8_t *font,
     if (!state->available) {
         RoundedRect(buffer, 14, 78, 216, 70, 9, 0x1b292d);
         Frame(buffer, 15, 79, 214, 68, 0x536768);
-        Text(buffer, font, 73, 110, "SEM PARTIDA", 0x9bb0ab);
         return;
     }
 
@@ -544,7 +551,7 @@ void ThreeDS_BottomRender(uint8_t *buffer, const uint8_t *font,
             Line(buffer, hx, hy, hx + dx, hy + dy, 0xffefb1);
         }
 
-        DrawMapLegend(buffer, font);
+        DrawMapLegend(buffer, font, state);
 
         char coords[12];
         if (state->hero_x >= 0) {
@@ -578,8 +585,8 @@ void ThreeDS_BottomRender(uint8_t *buffer, const uint8_t *font,
         uint8_t item = state->items[selected];
         RoundedRect(buffer, 12, 211, 20, 20, 5, 0x304348);
         DrawItemIcon(buffer, 22, 221, item, state->item_variants[selected], true);
-        Text(buffer, font, 41, 217, itemNames[item], 0xfff3d1);
+        Text(buffer, font, 41, 217, Translate(state, itemNames[item]), 0xfff3d1);
     } else {
-        Text(buffer, font, 41, 217, "SELECIONE UM ITEM", 0x91a8a2);
+        Text(buffer, font, 41, 217, Translate(state, "Select an item"), 0x91a8a2);
     }
 }

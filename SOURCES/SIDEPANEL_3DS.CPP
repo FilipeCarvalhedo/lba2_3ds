@@ -3,11 +3,16 @@
 #include "INPUT_BINDINGS.H"
 #include "TOUCH_INPUT.H"
 #include "BOTTOM.H"
+#include "OPTIONS/OPTIONS_LANG.H"
 #include <PLATFORM/INPUT.H>
 
 #include <string.h>
 
 extern S16 *MapSommetY;
+
+static const char *TranslatePanelText(const char *text, int32_t language) {
+    return Lang_Label(text, language);
+}
 
 static void SetMapMarker(ThreeDSBottomState *state, S32 x, S32 z, uint8_t marker) {
     if (x < 0 || z < 0 || x >= 64 || z >= 64)
@@ -18,6 +23,8 @@ static void SetMapMarker(ThreeDSBottomState *state, S32 x, S32 z, uint8_t marker
 static void ReadPanelState(ThreeDSBottomState *state) {
     memset(state, 0, sizeof(*state));
     memset(state->items, 255, sizeof(state->items));
+    state->language = Language;
+    state->translate = TranslatePanelText;
     if (!TouchInput_IsGameplay() ||
         NumCube < 0 || NewCube != -1 || !BufCube)
         return;

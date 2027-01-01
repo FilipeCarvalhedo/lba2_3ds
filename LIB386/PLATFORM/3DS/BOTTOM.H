@@ -49,8 +49,12 @@ static inline int ThreeDS_BottomInventorySlot(int32_t x, int32_t y) {
     return (y / 32) * 7 + x / 33;
 }
 
+typedef const char *(*ThreeDSBottomTranslateFn)(const char *text, int32_t language);
+
 typedef struct ThreeDSBottomState {
     bool available;
+    int32_t language;
+    ThreeDSBottomTranslateFn translate;
     int32_t mode;
     int32_t hero_x;
     int32_t hero_z;

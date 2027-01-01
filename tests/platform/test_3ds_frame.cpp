@@ -264,6 +264,58 @@ static void test_bottom_screen_draw(void) {
                    bottom_color(buffer, 23, 55));
 }
 
+static const char *bottom_test_translate(const char *text, int32_t language) {
+    if (language == 1) {
+        if (strcmp(text, "Map") == 0) return "Carte";
+        if (strcmp(text, "Inventory") == 0) return "Inventaire";
+        if (strcmp(text, "Select an item") == 0) return "Choisir un objet";
+        if (strcmp(text, "Floor") == 0) return "Sol";
+        if (strcmp(text, "Wall") == 0) return "Mur";
+        if (strcmp(text, "You") == 0) return "Vous";
+        if (strcmp(text, "Person") == 0) return "Pers.";
+        if (strcmp(text, "Door") == 0) return "Porte";
+        if (strcmp(text, "Stairs") == 0) return "Escalier";
+        if (strcmp(text, "Holomap") == 0) return "Holomap";
+    }
+    return text;
+}
+
+static void test_bottom_screen_text_tracks_language(void) {
+    static uint8_t english[320 * 240 * 3];
+    static uint8_t french[320 * 240 * 3];
+    uint8_t font[256 * 8] = {};
+    ThreeDSBottomState state = {};
+    for (unsigned character = 32; character < 127; ++character)
+        memset(font + character * 8, 0xff, 8);
+    memset(state.items, 255, sizeof(state.items));
+    state.available = true;
+    state.translate = bottom_test_translate;
+    state.items[0] = 0;
+
+    state.language = 0;
+    ThreeDS_BottomRender(english, font, &state, false, -1);
+    state.language = 1;
+    ThreeDS_BottomRender(french, font, &state, false, -1);
+    ASSERT_TRUE(memcmp(english, french, sizeof(english)) != 0);
+
+    state.language = 0;
+    ThreeDS_BottomRender(english, font, &state, true, -1);
+    state.language = 1;
+    ThreeDS_BottomRender(french, font, &state, true, -1);
+    ASSERT_TRUE(memcmp(english, french, sizeof(english)) != 0);
+
+    state.language = 0;
+    ThreeDS_BottomRender(english, font, &state, true, 0);
+    state.language = 1;
+    ThreeDS_BottomRender(french, font, &state, true, 0);
+    ASSERT_TRUE(memcmp(english, french, sizeof(english)) != 0);
+
+    state.available = false;
+    state.language = 0;
+    ThreeDS_BottomRender(english, font, &state, false, -1);
+    ASSERT_EQ_UINT(0x1b292d, bottom_color(english, 73, 110));
+}
+
 int main(void) {
     RUN_TEST(test_letterbox_and_channel_order);
     RUN_TEST(test_overlay_is_applied_before_scaling);
@@ -273,6 +325,7 @@ int main(void) {
     RUN_TEST(test_scaling_matches_reference);
     RUN_TEST(test_landscape_pixels_map_to_portrait_framebuffer);
     RUN_TEST(test_direct_conversion_matches_staged_portrait);
+    RUN_TEST(test_bottom_screen_text_tracks_language);
     TEST_SUMMARY();
     return test_failures != 0;
 }
