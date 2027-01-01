@@ -37,7 +37,9 @@ O backend de audio usa NDSP e precisa do firmware DSP do proprio aparelho em `SD
 
 As abas `MAPA` e `INVENTARIO` alternam a area principal da tela inferior; os quatro botoes a direita selecionam os modos usando as teclas configuradas para eles. O minimapa e uma representacao esquematica da grade ou do terreno da cena, com a posicao do personagem, nao o Holomap original. No inventario, tocar em um item tenta usa-lo pelas regras do inventario original, incluindo suas restricoes de disponibilidade. A selecao direta e experimental e ainda precisa de teste no aparelho.
 
-## Compilar
+## Compilar e empacotar
+
+Para compilar e gerar o CIA instalável pelo FBI e o `.3dsx` do Homebrew Launcher, execute `bash scripts/dev/build-3ds.sh` na raiz do repositorio. O pacote sai em `out/lba2cc-3ds.cia`; veja [docs/3DS.md](docs/3DS.md) para instalacao e QR.
 
 Requisitos: Rancher Desktop funcionando e acesso a internet para obter a imagem `devkitpro/devkitarm` indicada abaixo e o codigo da libctru. No PowerShell do Windows, abra o terminal da distribuicao `rancher-desktop`:
 
@@ -83,7 +85,7 @@ This repository is the community fork of the classic source release — a source
 ## Features
 
 - **The complete game** — the original 1997 engine, ported to 64-bit and modern compilers; bring your own copy of LBA2
-- **Native builds** — Linux, macOS, Windows, Android / Android TV (7.0+, API 24), and experimental Nintendo Switch homebrew
+- **Native builds** — Linux, macOS, Windows, Android / Android TV (7.0+, API 24), and experimental Nintendo Switch and New Nintendo 3DS homebrew
 - **Widescreen and HD** — render resolutions up to 1080p, offered per monitor from the Display menu; the classic 640×480 4:3 mode is still there ([docs/RUNTIME_RESOLUTION.md](docs/RUNTIME_RESOLUTION.md))
 - **Reads disc images directly** — retail assets straight out of a raw ISO/BIN or `.cue` pair, so a GOG Original Edition install or a CD rip needs no extraction step
 - **Retail-compatible saves** — 1997 saves load directly, and every build of this port writes the same 32-bit save bytes
@@ -114,6 +116,10 @@ Pre-built binaries for Linux, macOS, Windows and Android, plus an experimental N
 **Stable** — [the latest tagged release](https://github.com/LBALab/lba2-classic-community/releases/latest). A milestone build with less churn than rolling. Pre-1.0 — bugs are still being ironed out, and full-playthrough testing isn't part of the release criteria yet (see the [1.0 bar](docs/RELEASING.md) for what changes at 1.0).
 
 **Bleeding edge** — [the rolling `latest` pre-release](https://github.com/LBALab/lba2-classic-community/releases/tag/latest). Rebuilt from `main` on every push, may contain unreleased changes, and sometimes carries artifacts not yet in the latest stable tag (newly added platforms land here first). Useful for verifying a fix landed or chasing the freshest feature; not play-tested.
+
+**Nintendo 3DS (experimental)** — the rolling release includes an FBI-installable CIA for New Nintendo 3DS. Scan the QR below on another display, or use the [3DS install guide](docs/3DS.md) to enter the URL directly in FBI. The package does not include retail game data.
+
+![FBI install QR for the latest 3DS CIA](docs/images/3ds-fbi-install.svg)
 
 All releases: [Releases page](https://github.com/LBALab/lba2-classic-community/releases).
 

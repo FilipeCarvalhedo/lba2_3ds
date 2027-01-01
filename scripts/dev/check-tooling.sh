@@ -370,6 +370,26 @@ fi
 heading 3 "per lane (required only if you work on that lane)"
 
 if want_tier 3; then
+    three_ds_image="$(tr -d '[:space:]' < "$REPO_ROOT/docker/3ds-image.txt")"
+    if [[ ! "$three_ds_image" =~ ^devkitpro/devkitarm@sha256:[0-9a-f]{64}$ ]]; then
+        row gap "3DS Docker SDK" "invalid pin in docker/3ds-image.txt"
+    elif have docker && docker info >/dev/null 2>&1; then
+        if docker image inspect "$three_ds_image" >/dev/null 2>&1; then
+            row ok "3DS Docker SDK" "pinned image cached — scripts/dev/build-3ds.sh"
+            if docker run --rm "$three_ds_image" sh -c 'command -v wget && command -v unzip && command -v sha256sum' >/dev/null 2>&1; then
+                row ok "3DS CIA packaging" "download/checksum tools available in pinned image"
+            else
+                row gap "3DS CIA packaging" "wget, unzip or sha256sum unavailable in pinned image"
+            fi
+        else
+            row info "3DS Docker SDK" "scripts/dev/build-3ds.sh pulls the image pinned in docker/3ds-image.txt"
+        fi
+    else
+        row gap "3DS Docker SDK" "Docker daemon required — scripts/dev/build-3ds.sh"
+    fi
+fi
+
+if want_tier 3; then
     switch_image="$(tr -d '[:space:]' < "$REPO_ROOT/docker/switch-image.txt")"
     if [[ ! "$switch_image" =~ ^devkitpro/devkita64@sha256:[0-9a-f]{64}$ ]]; then
         row gap "Switch Docker SDK" "invalid pin in docker/switch-image.txt"

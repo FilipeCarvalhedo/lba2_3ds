@@ -765,6 +765,15 @@ specifics behind a `CMAKE_SYSTEM_NAME` check, not a new option.
 
 ## Rolling latest pre-release
 
+The rolling release carries the New Nintendo 3DS homebrew as
+`lba2cc-3ds.cia`, built by [build-3ds.sh](../scripts/dev/build-3ds.sh) with
+the pinned devkitARM image and makerom. The CIA has a stable Title ID for FBI
+upgrades and contains no retail game data. Its direct asset URL is
+`https://github.com/FilipeCarvalhedo/lba2_3ds/releases/download/latest/lba2cc-3ds.cia`;
+[the FBI QR](images/3ds-fbi-install.svg) points there. The 3DS package stays
+rolling-only until the platform meets the documented gameplay acceptance bar.
+See [3DS.md](3DS.md) for install steps and test status.
+
 `.github/workflows/release-latest.yml` is a deliberate exception to the
 "tags only" convention above. It triggers on every `push: branches: [main]`
 and force-overwrites a `latest` GitHub Release with the just-built

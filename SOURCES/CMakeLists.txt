@@ -155,7 +155,7 @@ if(PLATFORM_BACKEND STREQUAL "3ds")
     set(THREEDS_3DSX ${CMAKE_CURRENT_BINARY_DIR}/${LBA2_EXECUTABLE_NAME}.3dsx)
     add_custom_command(TARGET ${LBA2_EXECUTABLE_NAME} POST_BUILD
         COMMAND ${THREEDS_SMDHTOOL_EXECUTABLE} --create
-            "LBA2 Classic 3DS" "Experimental homebrew port" "LBA2 Classic Community"
+            "LBA2 Classic 3DS" "Bring your own game data" "LBA2 Classic Community"
             "$ENV{DEVKITPRO}/libctru/default_icon.png" "${THREEDS_SMDH}"
         COMMAND ${THREEDS_XTOOL_EXECUTABLE} "$<TARGET_FILE:${LBA2_EXECUTABLE_NAME}>"
             "${THREEDS_3DSX}" "--smdh=${THREEDS_SMDH}"

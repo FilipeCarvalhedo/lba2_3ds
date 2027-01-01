@@ -177,6 +177,18 @@ all three, and `check-tooling.sh` expects most hosts to lack the last two.
 `make test` sets `LBA2_BUILD_ASM_EQUIV_TESTS=OFF`, so none of this is needed for
 the host-only pass.
 
+### Nintendo 3DS homebrew
+
+| Tool | Needed for | Version owner | Install |
+|------|-----------|---------------|---------|
+| Docker | [build-3ds.sh](../scripts/dev/build-3ds.sh): build the `.3dsx` and FBI-installable CIA without a host SDK | [docker/3ds-image.txt](../docker/3ds-image.txt) pins the devkitARM image by digest | Docker Engine or Docker Desktop; the wrapper pulls the image |
+| makerom | Package the ELF/SMDH as a CIA | [build-3ds-container.sh](../scripts/dev/build-3ds-container.sh) pins v0.18.3 by release URL and SHA-256 | Downloaded and verified inside the disposable container; no host install |
+
+The CIA contains only the homebrew. Players supply their own retail game data at
+`sdmc:/lba2/`. The QR in [3DS.md](3DS.md) points at the rolling release asset;
+FBI installs it from that URL. This is a pre-1.0 test build, not a gameplay
+acceptance claim. See [3DS.md](3DS.md).
+
 ### Nintendo Switch homebrew
 
 | Tool | Needed for | Version owner | Install |

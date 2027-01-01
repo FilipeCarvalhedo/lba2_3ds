@@ -37,6 +37,7 @@ not maintained tooling.
 | Script | What it does | Invoked by |
 |--------|--------------|------------|
 | [dev/build-and-run.sh](dev/build-and-run.sh) | Build and run `lba2cc` from any working directory; resolves repo root and game data. | `make run` |
+| [dev/build-3ds.sh](dev/build-3ds.sh) | Build the 3DSX and FBI-installable CIA with the pinned devkitARM SDK and makerom; does not package retail assets. | manual ([3DS.md](../docs/3DS.md)) |
 | [dev/build-3ds-container.sh](dev/build-3ds-container.sh) | Build the experimental 3DS port and its modified libctru in a disposable devkitARM container. | manual ([README.md](../README.md#compilar)) |
 | [dev/repo_root.sh](dev/repo_root.sh) | Print the absolute repository root (directory with the top-level `CMakeLists.txt`). | `Makefile` |
 | [dev/check-tooling.sh](dev/check-tooling.sh) | Probe the external tools the repo expects, tier by tier, including the optional SDL2 CMake SDK; non-zero only when the default clone build lacks prerequisites. Reads every version floor from the file that pins it. | `make check-tooling`, [TOOLING.md](../docs/TOOLING.md) |
