@@ -158,6 +158,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Stability & fixes
 
+- New Nintendo 3DS CIA launchers that supply no `argc`/`argv` no longer reach a null terminator write during argument filtering; the platform entrypoint supplies a fallback program name while preserving arguments from Homebrew Launcher.
+
 - In German, the Options page's Advanced options row reads "Erweiterte
   Optionen". It read "Vorgeschlagene Optionen" ("suggested options"), a text
   taken from the 2022 Classic edition; the 1997 game has no such row.

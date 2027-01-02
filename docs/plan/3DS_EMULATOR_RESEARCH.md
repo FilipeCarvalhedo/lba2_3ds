@@ -41,6 +41,30 @@ validate rendering, controls, a new game, or campaign progress. Do not treat it
 as a 3DS gameplay pass. A physical New 3DS or an emulator with compatible New
 3DS HLE behavior is still needed for that acceptance check.
 
+## CIA launch data abort
+
+On 2027-01-01, a CIA installed by FBI crashed on the New 3DS before showing the
+game screen. Luma's dump `crash_dump_00000021.dmp` reports an ARM11 data abort,
+`FAR=0x00000004`, `R0=0`, `PC=0x00162B8C`, and `LR=0x00162B28`. The dump was
+listed by the console's FTP server but the connection dropped before it could
+be downloaded; the register values above were read from the photographed Luma
+screen.
+
+The local ELF for the same source commit disassembles the PC as
+`str r6, [r4, r7, lsl #2]` in `Lba2Main`, with `r4=0` and `r7=1` matching the
+reported fault address `0x4`. In source, argument filtering writes
+`argv[write] = NULL` even when no arguments were supplied. A CIA launched from
+HOME Menu can enter with `argc=0` and `argv=NULL`; that makes this terminator
+write hit `0x4` before normal startup. `LIB386/PLATFORM/3DS/ENTRY.CPP` now
+substitutes a static `argv` containing only `lba2cc` when the launcher supplies
+no usable argument vector. Real launcher arguments are left unchanged.
+
+This diagnosis explains the fault shown in the dump, and the entrypoint fix
+compiles in the pinned 3DS build. The CIA with this fix still needs to be
+reinstalled and tried on hardware. It does not resolve or validate the earlier
+Azahar black-screen/New 3DS HLE issue, nor does it establish campaign
+playability.
+
 ## Bottom-screen translations
 
 The 3DS panel now passes the active `Language` value and a translation callback
